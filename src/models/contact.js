@@ -202,6 +202,23 @@ export default class Contact {
 	}
 
 	/**
+	 * Get or set the linked user UID (X-NEXTCLOUD-USER).
+	 *
+	 * @return {string}
+	 */
+	get linkedUser() {
+		return this.vCard.getFirstPropertyValue('x-nextcloud-user') || ''
+	}
+
+	set linkedUser(value) {
+		if (isEmpty(value)) {
+			this.vCard.removeProperty('x-nextcloud-user')
+			return
+		}
+		this.vCard.updatePropertyWithValue('x-nextcloud-user', value)
+	}
+
+	/**
 	 * Return the rev
 	 *
 	 * @readonly
