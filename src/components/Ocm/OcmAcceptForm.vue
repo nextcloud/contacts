@@ -22,6 +22,11 @@
 			:helperText="error || t('contacts', 'Paste the invite link, or an invite code (token@provider), you received from the other person.')"
 			:required="true" />
 
+		<p class="ocm_manual_form__info">
+			<IconInfo :size="18" class="ocm_manual_form__info-icon" />
+			{{ t('contacts', 'The contact info fields that will be exchanged: federated cloud id, email, name') }}
+		</p>
+
 		<div class="ocm_manual_buttons">
 			<NcButton variant="tertiary" :disabled="loadingUpdate" @click="cancel">
 				{{ t('contacts', 'Cancel') }}
@@ -42,6 +47,7 @@ import NcButton from '@nextcloud/vue/components/NcButton'
 import NcLoadingIcon from '@nextcloud/vue/components/NcLoadingIcon'
 import NcTextField from '@nextcloud/vue/components/NcTextField'
 import IconCheck from 'vue-material-design-icons/Check.vue'
+import IconInfo from 'vue-material-design-icons/Information.vue'
 
 export default {
 	name: 'OcmAcceptForm',
@@ -50,6 +56,7 @@ export default {
 		NcButton,
 		NcLoadingIcon,
 		IconCheck,
+		IconInfo,
 	},
 
 	props: {
@@ -186,6 +193,13 @@ export default {
   }
   &__title {
 	margin-top: 0;
+  }
+  &__info {
+	display: flex;
+	color: var(--color-text-maxcontrast);
+  }
+  &__info-icon {
+	margin-inline-end: 8px;
   }
 }
 </style>
