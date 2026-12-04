@@ -21,6 +21,10 @@
 				<bdi class="ocm-provider-host" data-testid="ocm-invite-accept-provider">{{ provider }}</bdi>
 			</dd>
 		</dl>
+		<p class="accept-invite-dialog__info">
+			<IconInfo :size="18" class="accept-invite-dialog__info-icon" />
+			{{ t('contacts', 'The contact info fields that will be exchanged: federated cloud id, email, name') }}
+		</p>
 		<div class="actions">
 			<slot name="acceptInviteActions" />
 		</div>
@@ -28,9 +32,14 @@
 </template>
 
 <script>
+import IconInfo from 'vue-material-design-icons/Information.vue'
 
 export default {
 	name: 'OcmInviteAccept',
+	components: {
+		IconInfo,
+	},
+
 	props: {
 		token: {
 			type: String,
@@ -56,6 +65,13 @@ export default {
 
 	&__title {
 		margin-top: 0;
+	}
+	&__info {
+		display: flex;
+		color: var(--color-text-maxcontrast);
+	}
+	&__info-icon {
+		margin-inline-end: 8px;
 	}
 }
 
