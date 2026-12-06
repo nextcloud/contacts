@@ -331,6 +331,7 @@ OC.L10N.register(
     "Accepting will add the inviter to your contacts list and in return, your contact info will be sent to the inviter. From there on you can start sharing data with each other." : "Når du accepterer, bliver afsenderen af invitationen føjet til din kontaktliste, og dine kontaktoplysninger sendes til afsenderen. Derefter kan I dele data med hinanden.",
     "Invite link or code (required)" : "Invitationslink eller -kode (obligatorisk)",
     "Paste the invite link, or an invite code (token@provider), you received from the other person." : "Indsæt invitationslinket eller en invitationskode (token@udbyder), som du har fået fra den anden person.",
+    "The contact info fields that will be exchanged: federated cloud id, email, name" : "De kontaktoplysninger, der udveksles: fødereret cloud-ID, e-mail, navn",
     "Accept" : "Accepter",
     "Please enter an email address." : "Angiv en e-mailadresse.",
     "The recipient will receive an email with the invite link. Their email address will be saved on the invite so you can resend later." : "Modtageren får en e-mail med invitationslinket. E-mailadressen gemmes på invitationen, så du kan sende den igen senere.",

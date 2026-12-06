@@ -329,6 +329,7 @@
     "Accepting will add the inviter to your contacts list and in return, your contact info will be sent to the inviter. From there on you can start sharing data with each other." : "Prijatím pridáte pozývajúcu osobu do svojho zoznamu kontaktov a na oplátku sa jej odošlú vaše kontaktné údaje. Potom môžete začať navzájom zdieľať údaje.",
     "Invite link or code (required)" : "Odkaz alebo kód pozvánky (povinné)",
     "Paste the invite link, or an invite code (token@provider), you received from the other person." : "Prilepte odkaz na pozvánku alebo kód pozvánky (token@provider), ktorý ste dostali od druhej osoby.",
+    "The contact info fields that will be exchanged: federated cloud id, email, name" : "Polia kontaktných údajov, ktoré sa vymenia: identifikátor federovaného cloudu, e-mail, meno",
     "Accept" : "Prijať",
     "Please enter an email address." : "Zadajte e-mailovú adresu.",
     "The recipient will receive an email with the invite link. Their email address will be saved on the invite so you can resend later." : "Príjemca dostane e-mail s odkazom na pozvánku. Jeho e-mailová adresa sa uloží k pozvánke, aby ste ju mohli neskôr znova odoslať.",

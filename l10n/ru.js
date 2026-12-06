@@ -331,6 +331,7 @@ OC.L10N.register(
     "Accepting will add the inviter to your contacts list and in return, your contact info will be sent to the inviter. From there on you can start sharing data with each other." : "Пригласивший будет добавлен в ваши контакты, а ему будут отправлены ваши контактные данные. После этого вы сможете делиться данными друг с другом.",
     "Invite link or code (required)" : "Ссылка или код приглашения (обязательно)",
     "Paste the invite link, or an invite code (token@provider), you received from the other person." : "Вставьте ссылку или код приглашения (токен@провайдер), полученные от другого человека.",
+    "The contact info fields that will be exchanged: federated cloud id, email, name" : "Поля контактных данных, которыми предстоит обменяться: идентификатор федеративного облака, адрес эл. почты, имя",
     "Accept" : "Принять",
     "Please enter an email address." : "Введите адрес эл. почты.",
     "The recipient will receive an email with the invite link. Their email address will be saved on the invite so you can resend later." : "Получателю придёт письмо со ссылкой-приглашением. Его адрес сохранится в приглашении, чтобы письмо можно было отправить повторно.",

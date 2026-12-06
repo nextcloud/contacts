@@ -329,6 +329,7 @@
     "Accepting will add the inviter to your contacts list and in return, your contact info will be sent to the inviter. From there on you can start sharing data with each other." : "Wenn Sie die Einladung annehmen, wird der Einladende Ihrer Kontaktliste hinzugefügt und im Gegenzug werden Ihre Kontaktdaten an ihn gesendet. Anschließend können Sie Daten miteinander austauschen.",
     "Invite link or code (required)" : "Einladungslink oder -code (erforderlich)",
     "Paste the invite link, or an invite code (token@provider), you received from the other person." : "Fügen Sie den Einladungslink oder den Einladungscode (token@provider) ein, den Sie von der anderen Person erhalten haben.",
+    "The contact info fields that will be exchanged: federated cloud id, email, name" : "Folgende Kontaktdatenfelder werden ausgetauscht: Federated-Cloud-ID, E-Mail, Name",
     "Accept" : "Annehmen",
     "Please enter an email address." : "Bitte geben Sie eine E-Mail-Adresse ein.",
     "The recipient will receive an email with the invite link. Their email address will be saved on the invite so you can resend later." : "Der Empfänger erhält eine E-Mail mit dem Einladungslink. Seine E-Mail-Adresse wird in der Einladung gespeichert, sodass Sie sie später erneut senden können.",

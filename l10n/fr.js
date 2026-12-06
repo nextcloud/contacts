@@ -331,6 +331,7 @@ OC.L10N.register(
     "Accepting will add the inviter to your contacts list and in return, your contact info will be sent to the inviter. From there on you can start sharing data with each other." : "Accepter l'invitation ajoutera la personne qui vous invite à votre liste de contacts et, en retour, vos informations de contact lui seront envoyées. À partir de ce moment, vous pourrez commencer à partager des données l'un avec l'autre.",
     "Invite link or code (required)" : "Lien ou code d'invitation (requis)",
     "Paste the invite link, or an invite code (token@provider), you received from the other person." : "Collez le lien d'invitation, ou un code d'invitation (jeton@fournisseur), que vous avez reçu de l'autre personne.",
+    "The contact info fields that will be exchanged: federated cloud id, email, name" : "Les champs d'informations des contacts seront échangés : ID de cloud fédéré, e-mail, nom",
     "Accept" : "Accepter",
     "Please enter an email address." : "Veuillez entrer une adresse e-mail.",
     "The recipient will receive an email with the invite link. Their email address will be saved on the invite so you can resend later." : "Le destinataire va recevoir un e-mail avec le lien d'invitation. Son adresse e-mail sera enregistrée sur l'invitation afin que vous puissiez la renvoyer plus tard.",
