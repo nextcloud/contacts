@@ -565,7 +565,7 @@ export default class Contact {
 	 */
 	socialLink(type) {
 		if (this.vCard.hasProperty('x-socialprofile')) {
-			const x = this.vCard.getAllProperties('x-socialprofile').filter((a) => a.jCal[1].type.toString() === type)
+			const x = this.vCard.getAllProperties('x-socialprofile').filter((a) => a.jCal[1].type?.toString() === type)
 
 			if (x.length > 0) {
 				return x[0].jCal[3].toString()
