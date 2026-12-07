@@ -331,6 +331,7 @@ OC.L10N.register(
     "Accepting will add the inviter to your contacts list and in return, your contact info will be sent to the inviter. From there on you can start sharing data with each other." : "接受後，邀請者會加入你的聯絡人清單，而你的聯絡資料亦會傳送給邀請者。之後你們便可開始互相共享資料。",
     "Invite link or code (required)" : "邀請連結或代碼（必填）",
     "Paste the invite link, or an invite code (token@provider), you received from the other person." : "貼上你從對方收到的邀請連結，或邀請代碼（token@provider）。",
+    "The contact info fields that will be exchanged: federated cloud id, email, name" : "將會交換的聯絡資料欄位：聯合雲端 ID、電郵地址、姓名。",
     "Accept" : "接受",
     "Please enter an email address." : "請輸入電郵地址。",
     "The recipient will receive an email with the invite link. Their email address will be saved on the invite so you can resend later." : "收件者會收到包含邀請連結的電郵。其電郵地址會儲存在邀請中，方便你稍後重新傳送。",
