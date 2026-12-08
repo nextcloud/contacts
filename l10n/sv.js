@@ -531,8 +531,6 @@ OC.L10N.register(
     "Import failed" : "Importen misslyckades",
     "Value copied to the clipboard" : "Värdet har kopierats till urklipp",
     "Could not copy value to the clipboard." : "Det gick inte att kopiera värdet till urklipp.",
-    "New team name" : "Nytt namn på team",
-    "%1$s invites you to exchange cloud accounts and contact information." : "%1$s bjuder in dig att utbyta molnkonton och kontaktuppgifter.",
-    "To accept this invite, use the url below to sign in with your cloud provider:" : "Använd webbadressen nedan och logga in med din molnleverantör för att acceptera inbjudan:"
+    "New team name" : "Nytt namn på team"
 },
 "nplurals=2; plural=(n != 1);");

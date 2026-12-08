@@ -538,8 +538,6 @@ OC.L10N.register(
     "Import failed" : "Importeren mislukt",
     "Value copied to the clipboard" : "Waarde gekopieerd naar het klembord",
     "Could not copy value to the clipboard." : "Kan waarde niet naar het klembord kopiëren.",
-    "New team name" : "Nieuwe teamnaam",
-    "%1$s invites you to exchange cloud accounts and contact information." : "%1$s nodigt je uit om cloudaccounts en contactgegevens uit te wisselen.",
-    "To accept this invite, use the url below to sign in with your cloud provider:" : "Gebruik de URL hieronder om in te loggen bij je cloudprovider en deze uitnodiging te accepteren:"
+    "New team name" : "Nieuwe teamnaam"
 },
 "nplurals=2; plural=(n != 1);");

@@ -538,8 +538,6 @@ OC.L10N.register(
     "Import failed" : "L'importation a échoué",
     "Value copied to the clipboard" : "Valeur copiée dans le presse-papiers",
     "Could not copy value to the clipboard." : "Impossible de copier la valeur dans le presse-papiers.",
-    "New team name" : "Nom de la nouvelle équipe",
-    "%1$s invites you to exchange cloud accounts and contact information." : "%1$s vous invite à échanger des informations de contact et de comptes cloud.",
-    "To accept this invite, use the url below to sign in with your cloud provider:" : "Pour accepter cette invitation, utilisez l'URL ci-dessous pour vous connecter à votre fournisseur de cloud :"
+    "New team name" : "Nom de la nouvelle équipe"
 },
 "nplurals=3; plural=(n == 0 || n == 1) ? 0 : n != 0 && n % 1000000 == 0 ? 1 : 2;");

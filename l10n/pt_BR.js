@@ -537,8 +537,6 @@ OC.L10N.register(
     "Import failed" : "A importação falhou",
     "Value copied to the clipboard" : "Valor copiado para a área de transferência",
     "Could not copy value to the clipboard." : "Não foi possível copiar o valor para a área de transferência.",
-    "New team name" : "Nome da nova equipe",
-    "%1$s invites you to exchange cloud accounts and contact information." : "%1$s convida você a trocar contas na nuvem e informações de contato.",
-    "To accept this invite, use the url below to sign in with your cloud provider:" : "Para aceitar este convite, use o URL abaixo para fazer login com seu provedor de nuvem:"
+    "New team name" : "Nome da nova equipe"
 },
 "nplurals=3; plural=(n == 0 || n == 1) ? 0 : n != 0 && n % 1000000 == 0 ? 1 : 2;");

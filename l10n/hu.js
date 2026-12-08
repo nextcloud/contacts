@@ -498,8 +498,6 @@ OC.L10N.register(
     "Unable to delete contact" : "A névjegy törlése sikertelen",
     "Value copied to the clipboard" : "Érték a vágólapra másolva",
     "Could not copy value to the clipboard." : "Nem sikerült az érték vágólapra másolása.",
-    "New team name" : "Új csapat neve",
-    "%1$s invites you to exchange cloud accounts and contact information." : "%1$s meghívta, hogy felhőfiókot és névjegy-információkat cseréljenek.",
-    "To accept this invite, use the url below to sign in with your cloud provider:" : "A meghívó elfogadásához használja az alábbi webcímet, és jelentkezzen be a felhőszolgáltatójával:"
+    "New team name" : "Új csapat neve"
 },
 "nplurals=2; plural=(n != 1);");

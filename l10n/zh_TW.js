@@ -331,6 +331,7 @@ OC.L10N.register(
     "Accepting will add the inviter to your contacts list and in return, your contact info will be sent to the inviter. From there on you can start sharing data with each other." : "若接受邀請，系統將把邀請者加入您的聯絡人清單，同時您的聯絡資訊也會傳送給邀請者。從此之後，您們便可以開始互相分享資料。",
     "Invite link or code (required)" : "邀請連結或代碼（必填）",
     "Paste the invite link, or an invite code (token@provider), you received from the other person." : "請貼上您從對方那裡收到的邀請連結，或邀請代碼 (token@provider)。",
+    "The contact info fields that will be exchanged: federated cloud id, email, name" : "將會交換的資訊欄位：雲端聯邦 ID、電子郵件、姓名",
     "Accept" : "接受",
     "Please enter an email address." : "請輸入電子郵件地址。",
     "The recipient will receive an email with the invite link. Their email address will be saved on the invite so you can resend later." : "收件者將收到一封附有邀請連結的電子郵件。他們的電子郵件地址會儲存在邀請中，以便您日後重新發送。",
@@ -537,8 +538,6 @@ OC.L10N.register(
     "Import failed" : "匯入失敗",
     "Value copied to the clipboard" : "值複製給剪貼簿",
     "Could not copy value to the clipboard." : "無法複製值到剪貼簿。",
-    "New team name" : "新團隊名稱",
-    "%1$s invites you to exchange cloud accounts and contact information." : "%1$s 邀請您交換雲端帳號與聯絡人資訊。",
-    "To accept this invite, use the url below to sign in with your cloud provider:" : "若要接受此邀請，請使用以下網址透過您的雲端服務提供者登入："
+    "New team name" : "新團隊名稱"
 },
 "nplurals=1; plural=0;");

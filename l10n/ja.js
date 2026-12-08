@@ -531,8 +531,6 @@ OC.L10N.register(
     "Import failed" : "インポートに失敗しました",
     "Value copied to the clipboard" : "クリップボードに値をコピーしました",
     "Could not copy value to the clipboard." : "クリップボードに値をコピーできませんでした。",
-    "New team name" : "新しいチーム名",
-    "%1$s invites you to exchange cloud accounts and contact information." : "%1$s があなたをクラウドアカウントと連絡先情報の交換に招待しています。",
-    "To accept this invite, use the url below to sign in with your cloud provider:" : "この招待を承諾するには、下のURLを使用して、ご利用のクラウドプロバイダーでサインインしてください:"
+    "New team name" : "新しいチーム名"
 },
 "nplurals=1; plural=0;");

@@ -306,7 +306,7 @@ OC.L10N.register(
     "Local team" : "Lokales Team",
     "This team will not be shared with the other instances of the global scale" : "Dieses Team wird nicht mit den anderen Instanzen des \"Global Scales\" geteilt",
     "Create team" : "Team erstellen",
-    "Promote as sole owner" : "Als Alleineigentümer ernennen",
+    "Promote as sole owner" : "Zum alleinigen Eigentümer ernennen",
     "Promote to {level}" : "Zum/Zur {level} ernennen",
     "Demote to {level}" : "Herabstufen auf {level}",
     "Are you sure you want to leave this team? This action cannot be undone." : "Möchten Sie das Team verlassen? Dieser Vorgang kann nicht rückgängig gemacht werden.",
@@ -314,7 +314,7 @@ OC.L10N.register(
     "Could not delete the member {displayName}" : "Das Mitglied {displayName} konnte nicht gelöscht werden ",
     "Could not change the member level to {level}" : "Mitgliedsstufe konnte nicht geändert werden auf {level}",
     "Could not accept membership request" : "Mitgliedsanfrage konnte nicht angenommen werden",
-    "Accept membership request" : "Mitgliedsanfrage angenommen",
+    "Accept membership request" : "Mitgliedsanfrage annehmen",
     "Reject membership request" : "Mitgliedsanfrage ablehnen",
     "Manage level" : "Mitgliedsstufe verwalten",
     "Remove member" : "Mitglied entfernen",
@@ -538,8 +538,6 @@ OC.L10N.register(
     "Import failed" : "Import fehlgeschlagen",
     "Value copied to the clipboard" : "Wert in die Zwischenablage kopiert",
     "Could not copy value to the clipboard." : "Wert konnte nicht in die Zwischenablage kopiert werden.",
-    "New team name" : "Neuer Teamname",
-    "%1$s invites you to exchange cloud accounts and contact information." : "%1$s lädt Sie zum Austausch von Cloud-Konten und Kontaktinformationen ein.",
-    "To accept this invite, use the url below to sign in with your cloud provider:" : "Um diese Einladung anzunehmen, bitte die unten stehende URL verwenden, um sich bei Ihrem Cloud-Anbieter anzumelden:"
+    "New team name" : "Neuer Teamname"
 },
 "nplurals=2; plural=(n != 1);");
