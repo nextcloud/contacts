@@ -28,12 +28,20 @@ export interface ChartPerson {
 	photoUrl: string
 }
 
+export interface ChartMember {
+	uid: string
+	key: string
+	fullName: string
+	title: string | null
+	photoUrl: string
+}
+
 export interface ChartNode {
 	nodeId: string
 	parentNodeId: string | null
 	/** Read by d3-org-chart: show the children of this node on the first render */
 	_expanded: boolean
-	/** A department box, the other fields of the person are empty */
+	/** A department column, `fullName` being the department name */
 	isDepartment: boolean
 	uid: string | null
 	key: string | null
@@ -41,10 +49,18 @@ export interface ChartNode {
 	title: string | null
 	org: string | null
 	photoUrl: string | null
-	/** People reporting to this person, department boxes and repeated cards left out */
+	/** People reporting to this person, department columns and repeated cards left out */
 	directReports: number
 	/** Everyone below this person, counted once */
 	totalReports: number
+	/** Department column: who leads it */
+	lead: ChartMember | null
+	/** Department column: the lead is the manager above, shown a second time */
+	leadIsRepeat: boolean
+	/** Department column: the members without reports of their own, listed in the column */
+	members: ChartMember[]
+	/** Department column: everyone in the department under this manager, lead included */
+	departmentSize: number
 }
 
 /**
@@ -60,12 +76,13 @@ export function getChartHeads(people: Map<string, ChartPerson>): ChartPerson[] {
 /**
  * Build the nodes of the chart headed by `head`.
  *
- * Reports are grouped by department into department boxes under their manager. A box is led
- * by the report who manages people in that department, or else by the manager again,
- * so a director who also leads one of the departments below shows up twice.
- * Reports in the same department as the person above them, and reports without a
- * department, stay directly under that person. Someone in several departments shows up in
- * each one, with their own reports only under the first.
+ * Reports are grouped by department into department columns under their manager. A column
+ * is led by the report who manages people in that department, or else by the manager
+ * again, so a director who also leads one of the departments below shows
+ * up twice. The column lists the department members without reports of their own; the
+ * ones who manage people get their own card below it. Reports in the same department
+ * as the person above them, and reports without a department, stay directly under
+ * that person.
  *
  * @param people Everyone in the address book, by UID
  * @param head The head of the chart
@@ -81,6 +98,17 @@ export function buildChart(people: Map<string, ChartPerson>, head: ChartPerson):
 	const nodes: ChartNode[] = []
 	const expanded = new Set<string>()
 
+	const reports = (person: ChartPerson) => reportsOf.get(person.uid) ?? []
+	const hasReports = (person: ChartPerson) => reports(person).length > 0
+	const managesInDepartment = (person: ChartPerson, department: string) => reports(person).some((report) => report.departments.includes(department))
+	const member = (person: ChartPerson): ChartMember => ({
+		uid: person.uid,
+		key: person.key,
+		fullName: person.fullName,
+		title: person.title,
+		photoUrl: person.photoUrl,
+	})
+
 	const countBelow = (uid: string, seen = new Set<string>([uid])): number => {
 		let count = 0
 		for (const report of reportsOf.get(uid) ?? []) {
@@ -92,12 +120,14 @@ export function buildChart(people: Map<string, ChartPerson>, head: ChartPerson):
 		return count
 	}
 
-	const addPerson = (person: ChartPerson, parentNodeId: string | null, open = parentNodeId === null): string => {
+	const empty = { lead: null, leadIsRepeat: false, members: [], departmentSize: 0 }
+
+	const addPerson = (person: ChartPerson, parentNodeId: string | null): string => {
 		const nodeId = parentNodeId === null ? person.uid : `${parentNodeId}/${person.uid}`
 		nodes.push({
 			nodeId,
 			parentNodeId,
-			_expanded: open,
+			_expanded: parentNodeId === null,
 			isDepartment: false,
 			uid: person.uid,
 			key: person.key,
@@ -105,13 +135,54 @@ export function buildChart(people: Map<string, ChartPerson>, head: ChartPerson):
 			title: person.title,
 			org: person.org,
 			photoUrl: person.photoUrl,
-			directReports: reportsOf.get(person.uid)?.length ?? 0,
+			directReports: reports(person).length,
 			totalReports: countBelow(person.uid),
+			...empty,
 		})
 		return nodeId
 	}
 
-	const addDepartment = (department: string, parentNodeId: string): string => {
+	/**
+	 * Add the reports of `manager` below `nodeId`, the department the manager stands in being `context`.
+	 *
+	 * @param manager The person whose reports to add
+	 * @param nodeId The node of the manager
+	 * @param context The department of the column the manager is in, or their first department
+	 * @param shownDepartment The department whose members are already listed in the manager's column
+	 */
+	function expand(manager: ChartPerson, nodeId: string, context: string | null, shownDepartment: string | null = null): void {
+		// Only expand someone once, and never loop on a manager cycle
+		if (expanded.has(manager.uid)) {
+			return
+		}
+		expanded.add(manager.uid)
+
+		const columns = new Map<string, ChartPerson[]>()
+		for (const report of reports(manager)) {
+			if (shownDepartment !== null && report.departments.includes(shownDepartment)) {
+				continue
+			}
+			if (report.departments.length === 0 || report.departments.includes(context ?? '')) {
+				expand(report, addPerson(report, nodeId), report.departments.includes(context ?? '') ? context : null)
+				continue
+			}
+			for (const department of report.departments) {
+				columns.set(department, [...(columns.get(department) ?? []), report])
+			}
+		}
+
+		for (const [department, departmentMembers] of columns) {
+			addColumn(department, manager, departmentMembers, nodeId)
+		}
+	}
+
+	function addColumn(department: string, manager: ChartPerson, departmentMembers: ChartPerson[], parentNodeId: string): void {
+		const lead = departmentMembers.find((person) => managesInDepartment(person, department))
+		const others = [...new Set([
+			...departmentMembers.filter((person) => person !== lead),
+			...(lead ? reports(lead).filter((report) => report.departments.includes(department)) : []),
+		])]
+
 		const nodeId = `${parentNodeId}/department:${department}`
 		nodes.push({
 			nodeId,
@@ -126,60 +197,17 @@ export function buildChart(people: Map<string, ChartPerson>, head: ChartPerson):
 			photoUrl: null,
 			directReports: 0,
 			totalReports: 0,
+			lead: member(lead ?? manager),
+			leadIsRepeat: !lead,
+			members: others.filter((person) => !hasReports(person)).map(member),
+			departmentSize: 1 + others.length,
 		})
-		return nodeId
-	}
 
-	const managesInDepartment = (person: ChartPerson, department: string) => (reportsOf.get(person.uid) ?? []).some((report) => report.departments.includes(department))
-
-	/**
-	 * Add the reports of `manager` below `nodeId`, the department the manager stands in being `context`.
-	 *
-	 * @param manager The person whose reports to add
-	 * @param nodeId The node of the manager
-	 * @param context The department of the box the manager is in, or their first department
-	 */
-	const expand = (manager: ChartPerson, nodeId: string, context: string | null): void => {
-		// Only expand someone once, and never loop on a manager cycle
-		if (expanded.has(manager.uid)) {
-			return
+		for (const person of others.filter(hasReports)) {
+			expand(person, addPerson(person, nodeId), department)
 		}
-		expanded.add(manager.uid)
-
-		const boxes = new Map<string, ChartPerson[]>()
-		const direct: ChartPerson[] = []
-		for (const report of reportsOf.get(manager.uid) ?? []) {
-			if (report.departments.length === 0 || report.departments.includes(context ?? '')) {
-				direct.push(report)
-				continue
-			}
-			for (const department of report.departments) {
-				boxes.set(department, [...(boxes.get(department) ?? []), report])
-			}
-		}
-
-		for (const report of direct) {
-			const reportNodeId = addPerson(report, nodeId)
-			expand(report, reportNodeId, report.departments.includes(context ?? '') ? context : null)
-		}
-
-		for (const [department, members] of boxes) {
-			const departmentNodeId = addDepartment(department, nodeId)
-			const lead = members.find((member) => managesInDepartment(member, department))
-			const leadNodeId = addPerson(lead ?? manager, departmentNodeId, true)
-			if (lead) {
-				expand(lead, leadNodeId, department)
-			}
-			for (const member of members) {
-				if (member === lead) {
-					continue
-				}
-				// Without a lead, the members sit under the manager's second card
-				const memberNodeId = addPerson(member, lead ? departmentNodeId : leadNodeId)
-				if (member.departments[0] === department) {
-					expand(member, memberNodeId, department)
-				}
-			}
+		if (lead) {
+			expand(lead, nodeId, department, department)
 		}
 	}
 
