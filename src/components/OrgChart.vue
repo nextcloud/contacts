@@ -117,7 +117,7 @@ export default {
 				.data(data)
 				.nodeWidth(() => 250)
 				.initialZoom(1)
-				.nodeHeight(() => 200)
+				.nodeHeight((d) => d.data.isTeam ? 60 : 200)
 				.childrenMargin(() => 70)
 				.compactMarginBetween(() => 15)
 				.compactMarginPair(() => 80)
