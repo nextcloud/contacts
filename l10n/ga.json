@@ -535,8 +535,6 @@
     "Import failed" : "Theip ar an iompórtáil",
     "Value copied to the clipboard" : "Luach cóipeáilte chuig an ghearrthaisce",
     "Could not copy value to the clipboard." : "Níorbh fhéidir luach a chóipeáil chuig an ghearrthaisce.",
-    "New team name" : "Ainm foirne nua",
-    "%1$s invites you to exchange cloud accounts and contact information." : "Tugann %1$s cuireadh duit cuntais scamall agus faisnéis teagmhála a mhalartú.",
-    "To accept this invite, use the url below to sign in with your cloud provider:" : "Chun glacadh leis an gcuireadh seo, bain úsáid as an url thíos chun síniú isteach le do sholáthraí scamall:"
+    "New team name" : "Ainm foirne nua"
 },"pluralForm" :"nplurals=5; plural=(n==1 ? 0 : n==2 ? 1 : n<7 ? 2 : n<11 ? 3 : 4);"
 }

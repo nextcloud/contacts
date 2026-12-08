@@ -538,8 +538,6 @@ OC.L10N.register(
     "Import failed" : "Не удалось импортировать",
     "Value copied to the clipboard" : "Значение скопировано в буфер обмена.",
     "Could not copy value to the clipboard." : "Не удалось скопировать значение в буфер обмена.",
-    "New team name" : "Название новой команды",
-    "%1$s invites you to exchange cloud accounts and contact information." : "%1$s приглашает вас обменяться облачными учётными записями и контактными данными.",
-    "To accept this invite, use the url below to sign in with your cloud provider:" : "Чтобы принять приглашение, откройте адрес ниже и войдите в своё облако:"
+    "New team name" : "Название новой команды"
 },
 "nplurals=4; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<12 || n%100>14) ? 1 : n%10==0 || (n%10>=5 && n%10<=9) || (n%100>=11 && n%100<=14)? 2 : 3);");

@@ -535,8 +535,6 @@
     "Import failed" : "İçe aktarılamadı",
     "Value copied to the clipboard" : "Değer panoya kopyalandı",
     "Could not copy value to the clipboard." : "Değer panoya kopyalanamadı.",
-    "New team name" : "Yeni takım adı",
-    "%1$s invites you to exchange cloud accounts and contact information." : "%1$s sizi bulut hesaplarınızı ve iletişim bilgilerinizi karşılıklı paylaşmaya davet ediyor.",
-    "To accept this invite, use the url below to sign in with your cloud provider:" : "Bu daveti kabul etmek için bulut hizmeti sağlayıcınızla oturum açmak üzere şu adresi kullanın:"
+    "New team name" : "Yeni takım adı"
 },"pluralForm" :"nplurals=2; plural=(n > 1);"
 }

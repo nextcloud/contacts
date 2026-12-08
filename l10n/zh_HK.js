@@ -538,8 +538,6 @@ OC.L10N.register(
     "Import failed" : "匯入失敗",
     "Value copied to the clipboard" : "已複製數值至剪貼板",
     "Could not copy value to the clipboard." : "無法複製數值至剪貼板",
-    "New team name" : "新團隊名字",
-    "%1$s invites you to exchange cloud accounts and contact information." : "%1$s 邀請你交換雲端帳戶及聯絡資料。",
-    "To accept this invite, use the url below to sign in with your cloud provider:" : "要接受此邀請，請使用以下網址登入你的雲端服務供應商："
+    "New team name" : "新團隊名字"
 },
 "nplurals=1; plural=0;");

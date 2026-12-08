@@ -530,8 +530,6 @@ OC.L10N.register(
     "Import failed" : "Importul a eșuat",
     "Value copied to the clipboard" : "Valoarea a fost copiată în clipboard",
     "Could not copy value to the clipboard." : "Valoarea nu a putut fi copiată în clipboard.",
-    "New team name" : "Numele noii echipe",
-    "%1$s invites you to exchange cloud accounts and contact information." : "%1$s te invită să faceți schimb de conturi cloud și informații de contact.",
-    "To accept this invite, use the url below to sign in with your cloud provider:" : "Pentru a accepta această invitație, folosește URL-ul de mai jos pentru a te autentifica la furnizorul tău de cloud:"
+    "New team name" : "Numele noii echipe"
 },
 "nplurals=3; plural=(n==1?0:(((n%100>19)||((n%100==0)&&(n!=0)))?2:1));");

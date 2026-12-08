@@ -537,8 +537,6 @@ OC.L10N.register(
     "Import failed" : "Importimine ei õnnestunud",
     "Value copied to the clipboard" : "Väärtus on kopeeritud lõikelauale.",
     "Could not copy value to the clipboard." : "Väärtuse kopeerimine lõikelauale ei õnnestunud.",
-    "New team name" : "Tiimi uus nimi",
-    "%1$s invites you to exchange cloud accounts and contact information." : "%1$s on saatnud sulle kutse millega soovib vahetada kontakteavet liitpilves.",
-    "To accept this invite, use the url below to sign in with your cloud provider:" : "Kutsega nõustumiseks klõpsa järgnevat linki ja logi sisse oma teenusepakkuja kasutajakontoga:"
+    "New team name" : "Tiimi uus nimi"
 },
 "nplurals=2; plural=(n != 1);");
