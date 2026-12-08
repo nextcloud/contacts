@@ -21,15 +21,19 @@ function people(list: Array<[string, string | null, string[]]>): Map<string, Cha
 }
 
 /**
- * The tree as indented lines, team boxes in brackets, children sorted
+ * The tree as indented lines, children sorted. A column reads
+ * `[Team] lead | members`, with a star on a repeated lead.
  *
  * @param nodes The chart nodes
  */
 function tree(nodes: ChartNode[]): string[] {
+	const label = (node: ChartNode) => node.isTeam
+		? `[${node.fullName}] ${node.lead!.fullName}${node.leadIsRepeat ? '*' : ''} | ${node.members.map((m) => m.fullName).sort().join(', ')}`
+		: node.fullName
 	const lines: string[] = []
 	const walk = (parentNodeId: string | null, depth: number) => {
 		nodes.filter((node) => node.parentNodeId === parentNodeId)
-			.map((node) => ({ node, label: node.isTeam ? `[${node.fullName}]` : node.fullName }))
+			.map((node) => ({ node, label: label(node) }))
 			.sort((a, b) => a.label.localeCompare(b.label))
 			.forEach(({ node, label }) => {
 				lines.push('  '.repeat(depth) + label)
@@ -41,29 +45,42 @@ function tree(nodes: ChartNode[]): string[] {
 }
 
 describe('buildChart', () => {
-	test('a director leading their own team shows up in the team box', () => {
+	test('a director leading their own team leads its column', () => {
 		const org = people([
 			['stephan', null, ['Files department']],
 			['dev1', 'stephan', ['Files team']],
 			['dev2', 'stephan', ['Files team']],
 			['louis', 'stephan', ['IDP team']],
 			['idp1', 'louis', ['IDP team']],
+			['idp2', 'louis', ['IDP team']],
 			['marcel', 'stephan', ['Desktop team']],
 			['desktop1', 'marcel', ['Desktop team']],
 		])
+		const nodes = buildChart(org, org.get('stephan')!)
 
-		expect(tree(buildChart(org, org.get('stephan')!))).toStrictEqual([
+		expect(tree(nodes)).toStrictEqual([
 			'stephan',
-			'  [Desktop team]',
-			'    marcel',
-			'      desktop1',
-			'  [Files team]',
-			'    stephan',
-			'      dev1',
-			'      dev2',
-			'  [IDP team]',
-			'    louis',
-			'      idp1',
+			'  [Desktop team] marcel | desktop1',
+			'  [Files team] stephan* | dev1, dev2',
+			'  [IDP team] louis | idp1, idp2',
+		])
+		expect(nodes.find((node) => node.fullName === 'IDP team')!.teamSize).toBe(3)
+	})
+
+	test('people managing someone get their own card below the column', () => {
+		const org = people([
+			['head', null, []],
+			['lead', 'head', ['Core']],
+			['senior', 'lead', ['Core']],
+			['junior', 'senior', ['Core']],
+			['dev', 'lead', ['Core']],
+		])
+
+		expect(tree(buildChart(org, org.get('head')!))).toStrictEqual([
+			'head',
+			'  [Core] lead | dev',
+			'    senior',
+			'      junior',
 		])
 	})
 
@@ -81,25 +98,35 @@ describe('buildChart', () => {
 		])
 	})
 
-	test('someone in several teams shows up in each, with their reports once', () => {
+	test('a lead\'s reports outside the team hang below the column', () => {
+		const org = people([
+			['head', null, []],
+			['lead', 'head', ['Core']],
+			['dev', 'lead', ['Core']],
+			['intern', 'lead', []],
+		])
+
+		expect(tree(buildChart(org, org.get('head')!))).toStrictEqual([
+			'head',
+			'  [Core] lead | dev',
+			'    intern',
+		])
+	})
+
+	test('someone in several teams is listed in each column', () => {
 		const org = people([
 			['lead', null, []],
 			['dev', 'lead', ['Files team', 'Viewer']],
-			['intern', 'dev', ['Files team']],
 		])
 
 		expect(tree(buildChart(org, org.get('lead')!))).toStrictEqual([
 			'lead',
-			'  [Files team]',
-			'    dev',
-			'      intern',
-			'  [Viewer]',
-			'    lead',
-			'      dev',
+			'  [Files team] lead* | dev',
+			'  [Viewer] lead* | dev',
 		])
 	})
 
-	test('counts people once, without team boxes and repeated cards', () => {
+	test('counts people once, without columns and repeated leads', () => {
 		const org = people([
 			['stephan', null, []],
 			['dev1', 'stephan', ['Files team']],
@@ -107,18 +134,12 @@ describe('buildChart', () => {
 			['louis', 'stephan', ['IDP team']],
 			['idp1', 'louis', ['IDP team']],
 		])
-		const nodes = buildChart(org, org.get('stephan')!)
-		const counts = (nodeId: string) => {
-			const node = nodes.find((n) => n.nodeId === nodeId)!
-			return [node.directReports, node.totalReports]
-		}
+		const head = buildChart(org, org.get('stephan')!)[0]
 
-		expect(counts('stephan')).toStrictEqual([3, 4])
-		expect(counts('stephan/team:Files team/stephan')).toStrictEqual([3, 4])
-		expect(counts('stephan/team:IDP team/louis')).toStrictEqual([1, 1])
+		expect([head.directReports, head.totalReports]).toStrictEqual([3, 4])
 	})
 
-	test('opens the head, the team boxes and their leads', () => {
+	test('opens the head and the team columns', () => {
 		const org = people([
 			['stephan', null, []],
 			['dev1', 'stephan', ['Files team']],
@@ -127,20 +148,14 @@ describe('buildChart', () => {
 		])
 		const open = buildChart(org, org.get('stephan')!).filter((node) => node._expanded).map((node) => node.nodeId)
 
-		expect(open).toStrictEqual([
-			'stephan',
-			'stephan/team:Files team',
-			'stephan/team:Files team/stephan',
-			'stephan/team:IDP team',
-			'stephan/team:IDP team/louis',
-		])
+		expect(open).toStrictEqual(['stephan', 'stephan/team:Files team', 'stephan/team:IDP team'])
 	})
 
 	test('every node id is unique', () => {
 		const org = people([
 			['stephan', null, []],
 			['dev1', 'stephan', ['Files team', 'Viewer']],
-			['dev2', 'stephan', ['Files team']],
+			['dev2', 'dev1', ['Files team']],
 		])
 		const ids = buildChart(org, org.get('stephan')!).map((node) => node.nodeId)
 
@@ -154,7 +169,6 @@ describe('buildChart', () => {
 			['b', 'a', []],
 			['c', 'b', []],
 		])
-		org.get('a')!.managerUid = 'head'
 		org.set('loop', { ...org.get('c')!, uid: 'loop', managerUid: 'loop' })
 
 		expect(tree(buildChart(org, org.get('head')!))).toStrictEqual(['head', '  a', '    b', '      c'])
