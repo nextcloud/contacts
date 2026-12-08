@@ -12,7 +12,7 @@
 import { NcAppContent as AppContent } from '@nextcloud/vue'
 import OrgChart from '../OrgChart.vue'
 import logger from '../../services/logger.js'
-import { getChart, transformNode } from '../../utils/chartUtils.js'
+import { buildChart, getChartHeads } from '../../utils/orgChart.ts'
 
 export default {
 	name: 'ChartContent',
@@ -37,28 +37,26 @@ export default {
 
 	computed: {
 		transformData() {
-			const contactsByUid = {}
-			const contacts = Object.keys(this.contactsList).map((key) => {
-				const [uid, addressbook] = Buffer.from(key, 'base64').toString('utf-8').split('~')
-				if (!contactsByUid[addressbook]) {
-					contactsByUid[addressbook] = {}
-				}
-				return (contactsByUid[addressbook][uid] = this.contactsList[key])
-			})
+			// A manager is looked up in the address book of their report
+			const peopleByAddressbook = new Map()
+			for (const key of Object.keys(this.contactsList)) {
+				const contact = this.contactsList[key]
+				const people = peopleByAddressbook.get(contact.addressbook.id) ?? new Map()
+				people.set(contact.uid, {
+					uid: contact.uid,
+					managerUid: contact.managersName,
+					teams: contact.teams,
+					key: contact.key,
+					fullName: contact.displayName,
+					title: contact.title,
+					org: contact.org,
+					photoUrl: `${contact.url}?photo`,
+				})
+				peopleByAddressbook.set(contact.addressbook.id, people)
+			}
 
-			const headManagers = []
-			const tempContacts = contacts.filter((contact) => contact.managersName).reduce((prev, contact) => {
-				prev.push(transformNode(contact))
-
-				const manager = contactsByUid[contact.addressbook.id][contact.managersName]
-				if (manager && !manager.managersName && !headManagers.some((m) => m.nodeId === manager.uid)) {
-					prev.push(transformNode(manager))
-					headManagers.push(transformNode(manager))
-				}
-				return prev
-			}, [])
-
-			const charts = headManagers.map((managerNode) => getChart(tempContacts, managerNode))
+			const charts = [...peopleByAddressbook.values()]
+				.flatMap((people) => getChartHeads(people).map((head) => buildChart(people, head)))
 			// Debugging logs to figure out why a graph might not show. Leave this in place until the logic is bulletproof
 			logger.debug('Org charts', {
 				charts: charts.map((nodes, index) => nodes.map((n) => `list ${index} ${n.nodeId} (${n.fullName}) -> ${n.parentNodeId}`)),

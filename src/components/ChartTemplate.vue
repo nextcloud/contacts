@@ -3,7 +3,15 @@
   - SPDX-License-Identifier: AGPL-3.0-or-later
 -->
 <template>
-	<div class="org-chart-node">
+	<div v-if="chartData.isTeam" class="org-chart-team">
+		<div class="inner-box">
+			<IconAccountGroup :size="20" />
+			<h3 class="org-chart-team__name">
+				{{ chartData.fullName }}
+			</h3>
+		</div>
+	</div>
+	<div v-else class="org-chart-node">
 		<div class="inner-box">
 			<router-link
 				:to="{
@@ -31,11 +39,11 @@
 				</h4>
 			</div>
 			<div class="description">
-				<p v-if="chartData._directSubordinates">
-					{{ t('contacts', 'Manages') }}: {{ chartData._directSubordinates }}
+				<p v-if="chartData.directReports">
+					{{ t('contacts', 'Manages') }}: {{ chartData.directReports }}
 				</p>
-				<p v-if="chartData._totalSubordinates">
-					{{ t('contacts', 'Oversees') }}: {{ chartData._totalSubordinates }}
+				<p v-if="chartData.totalReports">
+					{{ t('contacts', 'Oversees') }}: {{ chartData.totalReports }}
 				</p>
 			</div>
 		</div>
@@ -44,11 +52,13 @@
 
 <script>
 import { NcAvatar as Avatar } from '@nextcloud/vue'
+import IconAccountGroup from 'vue-material-design-icons/AccountGroup.vue'
 
 export default {
 	name: 'ChartTemplate',
 	components: {
 		Avatar,
+		IconAccountGroup,
 	},
 
 	props: {
@@ -72,6 +82,28 @@ export default {
 </script>
 
 <style lang="scss" scoped>
+.org-chart-team {
+	.inner-box {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		gap: calc(var(--default-grid-baseline) * 2);
+		height: 60px;
+		padding-inline: calc(var(--default-grid-baseline) * 4);
+		border: 2px dashed var(--color-primary-element);
+		border-radius: var(--border-radius-large);
+		background-color: var(--color-primary-element-light);
+		color: var(--color-primary-element-light-text);
+	}
+
+	&__name {
+		margin: 0;
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
+}
+
 .org-chart-node {
 	background-color: var(--color-main-background);
 	height: 175px;
