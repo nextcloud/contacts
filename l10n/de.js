@@ -336,7 +336,7 @@ OC.L10N.register(
     "Please enter an email address." : "Bitte gib eine E-Mail-Adresse ein.",
     "The recipient will receive an email with the invite link. Their email address will be saved on the invite so you can resend later." : "Der Empfänger erhält eine E-Mail mit dem Einladungslink. Seine E-Mail-Adresse wird in der Einladung gespeichert, sodass du sie später erneut senden kannst.",
     "Recipient email (required)" : "Empfänger E-Mailadresse (Erforderlich)",
-    "email@example.com" : "email@beispiel.de",
+    "email@example.com" : "email@example.org",
     "Personal message (optional)" : "Persönliche Nachricht (Optional)",
     "Message to include in the email" : "Nachricht, die in der E-Mail enthalten sein soll",
     "Sending…" : "Sende …",

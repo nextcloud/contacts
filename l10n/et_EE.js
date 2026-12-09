@@ -331,6 +331,7 @@ OC.L10N.register(
     "Accepting will add the inviter to your contacts list and in return, your contact info will be sent to the inviter. From there on you can start sharing data with each other." : "Kui sa kutse vastu võtad, lisatakse kutsuja sinu kontaktide loendisse ja vastupidi saadetakse sinu kontaktandmed kutsujale. Sellest hetkest alates saate omavahel andmeid jagama hakata.",
     "Invite link or code (required)" : "Kutse link või kood (nõutav)",
     "Paste the invite link, or an invite code (token@provider), you received from the other person." : "Aseta kutse link või kutse kood (vormingus tunnusluba@teenusepakkuja), mille said teiselt osapoolelt.",
+    "The contact info fields that will be exchanged: federated cloud id, email, name" : "Muude serveritega vahetatavad kontaktikirje väljad on: tunnus liitpilves, e-posti aadress ja nimi",
     "Accept" : "Nõustu",
     "Please enter an email address." : "Palun sisesta e-posti aadress",
     "The recipient will receive an email with the invite link. Their email address will be saved on the invite so you can resend later." : "Saaja saab e-kirja kutse lingiga. Tema e-posti aadress salvestub kutses ja seega võid seda hiljem uuesti saata.",
