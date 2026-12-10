@@ -34,7 +34,6 @@ OC.L10N.register(
     "_(skipped %n contact)_::_(skipped %n contacts)_" : ["(%n харилцагч алгассан)","(%n харилцагч алгассан)"],
     "Contacts" : "Харилцагчид",
     "A contacts app for Nextcloud" : "Nextcloud-д зориулсан харилцагчийн апп",
-    "The Nextcloud contacts app is a user interface for Nextcloud's CardDAV server. Easily sync contacts from various devices with your Nextcloud and edit them online.\n\n* 🚀 **Integration with other Nextcloud apps!** Currently Mail and Calendar – more to come.\n* 🎉 **Never forget a birthday!** You can sync birthdays and other recurring events with your Nextcloud Calendar.\n* 👥 **Sharing of Adressbooks!** You want to share your contacts with your friends or coworkers? No problem!\n* 🙈 **We’re not reinventing the wheel!** Based on the great and open SabreDAV library." : "Nextcloud contacts апп нь Nextcloud-ийн CardDAV серверийн хэрэглэгчийн интерфэйс юм. Төрөл бүрийн төхөөрөмжөөс харилцагчдаа Nextcloud-тайгаа хялбар синхрончилж, онлайнаар засварлаарай.\n\n* 🚀 **Бусад Nextcloud аппуудтай нэгдсэн!** Одоогоор Mail болон Calendar – цаашид нэмэгдэнэ.\n* 🎉 **Төрсөн өдрөө хэзээ ч бүү мартаарай!** Та төрсөн өдрүүд болон бусад давтагдах үйл явдлуудаа Nextcloud Calendar-тайгаа синхрончилж болно.\n* 👥 **Хаягийн дэвтэр түгээх!** Та харилцагчдаа найзууд эсвэл хамт олонтойгоо түгээхийг хүсэж байна уу? Асуудалгүй!\n* 🙈 **Бид дугуйг дахин зохион бүтээхгүй!** Гайхалтай, нээлттэй SabreDAV санд суурилсан.",
     "Copy to full name" : "Бүтэн нэр хуулах",
     "Omit year" : "Жилийг орхих",
     "Could not save the setting" : "Тохиргоог хадгалж чадсангүй",
@@ -499,6 +498,7 @@ OC.L10N.register(
     "Unable to delete contact" : "Харилцагч устгах боломжгүй",
     "Value copied to the clipboard" : "Утгыг санах ойд хуулсан",
     "Could not copy value to the clipboard." : "Утгыг санах ойд хуулах боломжгүй байна.",
+    "The Nextcloud contacts app is a user interface for Nextcloud's CardDAV server. Easily sync contacts from various devices with your Nextcloud and edit them online.\n\n* 🚀 **Integration with other Nextcloud apps!** Currently Mail and Calendar – more to come.\n* 🎉 **Never forget a birthday!** You can sync birthdays and other recurring events with your Nextcloud Calendar.\n* 👥 **Sharing of Adressbooks!** You want to share your contacts with your friends or coworkers? No problem!\n* 🙈 **We’re not reinventing the wheel!** Based on the great and open SabreDAV library." : "Nextcloud contacts апп нь Nextcloud-ийн CardDAV серверийн хэрэглэгчийн интерфэйс юм. Төрөл бүрийн төхөөрөмжөөс харилцагчдаа Nextcloud-тайгаа хялбар синхрончилж, онлайнаар засварлаарай.\n\n* 🚀 **Бусад Nextcloud аппуудтай нэгдсэн!** Одоогоор Mail болон Calendar – цаашид нэмэгдэнэ.\n* 🎉 **Төрсөн өдрөө хэзээ ч бүү мартаарай!** Та төрсөн өдрүүд болон бусад давтагдах үйл явдлуудаа Nextcloud Calendar-тайгаа синхрончилж болно.\n* 👥 **Хаягийн дэвтэр түгээх!** Та харилцагчдаа найзууд эсвэл хамт олонтойгоо түгээхийг хүсэж байна уу? Асуудалгүй!\n* 🙈 **Бид дугуйг дахин зохион бүтээхгүй!** Гайхалтай, нээлттэй SabreDAV санд суурилсан.",
     "New team name" : "Шинэ багийн нэр"
 },
 "nplurals=2; plural=(n != 1);");

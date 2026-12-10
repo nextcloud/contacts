@@ -7,7 +7,6 @@ OC.L10N.register(
     "Copy" : "Copia",
     "Contacts" : "Contactes",
     "A contacts app for Nextcloud" : "Una aplicació de contactes per al Nextcloud",
-    "The Nextcloud contacts app is a user interface for Nextcloud's CardDAV server. Easily sync contacts from various devices with your Nextcloud and edit them online.\n\n* 🚀 **Integration with other Nextcloud apps!** Currently Mail and Calendar – more to come.\n* 🎉 **Never forget a birthday!** You can sync birthdays and other recurring events with your Nextcloud Calendar.\n* 👥 **Sharing of Adressbooks!** You want to share your contacts with your friends or coworkers? No problem!\n* 🙈 **We’re not reinventing the wheel!** Based on the great and open SabreDAV library." : "L'aplicació Contactes del Nextcloud és una interfície d'usuari per al servidor CardDAV del Nextcloud. Sincronitzeu fàcilment els contactes de diversos dispositius amb el Nextcloud i editeu-los en línia.\n\n* 🚀 **Integració amb altres aplicacions del Nextcloud.** Actualment, Correu i Calendari. Pròximament hi haurà més integracions.\n* 🎉 **No oblidareu mai els aniversaris.** Podeu sincronitzar els aniversaris i altres esdeveniments periòdics amb el vostre calendari del Nextcloud.\n* 👥 **Ús compartit de llibretes d'adreces.** Voleu compartir els vostres contactes amb amics o companys de feina? Cap problema!\n* 🙈 **No reinventem la roda.** Es basa en la fantàstica llibreria SabreDAV, de codi obert.",
     "Copy to full name" : "Copia al nom complet",
     "Omit year" : "Omet l'any",
     "Allow updating avatars from social media" : "Permet l'actualització d'avatars des de les xarxes socials",
@@ -92,6 +91,7 @@ OC.L10N.register(
     "There is no description for this team" : "No hi ha cap descripció per a aquest equip",
     "Enter a description for the team" : "Introduïu una descripció per a l'equip",
     "Folder" : "Folder",
+    "Calendar" : "Calendari",
     "Team name" : "Nom de l'equip",
     "Delete picture" : "Suprimeix la imatge",
     "Edit" : "Edita",
@@ -176,6 +176,7 @@ OC.L10N.register(
     "The list of members is only visible to members of this team" : "La llista de membres només és visible per als membres d'aquest equip",
     "You currently have no access to the member list" : "Actualment no teniu accés a la llista de membres",
     "Pending" : "Pendent",
+    "Accept" : "Accepta",
     "Created" : "Creat",
     "Chart" : "Gràfic",
     "Select type" : "Seleccioneu un tipus",
@@ -295,6 +296,7 @@ OC.L10N.register(
     "Unable to create team {circleName}" : "No es pot crear l'equip {circleName}",
     "Unable to delete team {circleId}" : "No es pot suprimir l'equip {circleId}",
     "Unable to delete contact" : "No s'ha pogut suprimir el contacte",
+    "The Nextcloud contacts app is a user interface for Nextcloud's CardDAV server. Easily sync contacts from various devices with your Nextcloud and edit them online.\n\n* 🚀 **Integration with other Nextcloud apps!** Currently Mail and Calendar – more to come.\n* 🎉 **Never forget a birthday!** You can sync birthdays and other recurring events with your Nextcloud Calendar.\n* 👥 **Sharing of Adressbooks!** You want to share your contacts with your friends or coworkers? No problem!\n* 🙈 **We’re not reinventing the wheel!** Based on the great and open SabreDAV library." : "L'aplicació Contactes del Nextcloud és una interfície d'usuari per al servidor CardDAV del Nextcloud. Sincronitzeu fàcilment els contactes de diversos dispositius amb el Nextcloud i editeu-los en línia.\n\n* 🚀 **Integració amb altres aplicacions del Nextcloud.** Actualment, Correu i Calendari. Pròximament hi haurà més integracions.\n* 🎉 **No oblidareu mai els aniversaris.** Podeu sincronitzar els aniversaris i altres esdeveniments periòdics amb el vostre calendari del Nextcloud.\n* 👥 **Ús compartit de llibretes d'adreces.** Voleu compartir els vostres contactes amb amics o companys de feina? Cap problema!\n* 🙈 **No reinventem la roda.** Es basa en la fantàstica llibreria SabreDAV, de codi obert.",
     "New team name" : "Nou nom de l'equip"
 },
 "nplurals=2; plural=(n != 1);");

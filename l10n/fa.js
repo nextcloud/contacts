@@ -9,7 +9,6 @@ OC.L10N.register(
     "_(skipped %n contact)_::_(skipped %n contacts)_" : ["(%n Ù…Ø®Ø§Ø·Ø¨ Ù†Ø§Ø¯ÛŒØ¯Ù‡ Ú¯Ø±Ù�ØªÙ‡ Ø´Ø¯)","(%n Ù…Ø®Ø§Ø·Ø¨ Ù†Ø§Ø¯ÛŒØ¯Ù‡ Ú¯Ø±Ù�ØªÙ‡ Ø´Ø¯)"],
     "Contacts" : "مخاطبین",
     "A contacts app for Nextcloud" : "یک برنامه مخاطبین برای نکست‌کلود",
-    "The Nextcloud contacts app is a user interface for Nextcloud's CardDAV server. Easily sync contacts from various devices with your Nextcloud and edit them online.\n\n* 🚀 **Integration with other Nextcloud apps!** Currently Mail and Calendar – more to come.\n* 🎉 **Never forget a birthday!** You can sync birthdays and other recurring events with your Nextcloud Calendar.\n* 👥 **Sharing of Adressbooks!** You want to share your contacts with your friends or coworkers? No problem!\n* 🙈 **We’re not reinventing the wheel!** Based on the great and open SabreDAV library." : "برنامه Nextcloud Contacts یک رابط کاربری برای سرور CardDAV Nextcloud است. به راحتی مخاطبین دستگاه های مختلف را با Nextcloud خود همگام کنید و آنها را به صورت آنلاین ویرایش کنید.\n\n* 🚀 **ادغام با سایر برنامه های Nextcloud!** در حال حاضر Mail و Calendar - موارد بیشتری در راه است.\n* 🎉 **هرگز تولد را فراموش نکنید!** می توانید تولدها و سایر رویدادهای تکرار شونده را با تقویم Nextcloud خود همگام کنید.\n* 👥 **اشتراک گذاری دفترچه آدرس!** می خواهید مخاطبین خود را با دوستان یا همکاران خود به اشتراک بگذارید؟ مشکلی نیست!\n* 🙈 **ما چرخ را دوباره اختراع نمی کنیم!** بر اساس کتابخانه بزرگ و باز SabreDAV.",
     "Copy to full name" : "کپی به نام کامل",
     "Omit year" : "حذف سال",
     "Allow updating avatars from social media" : "اجازه به‌روزرسانی آواتارها از شبکه‌های اجتماعی",
@@ -396,6 +395,7 @@ OC.L10N.register(
     "Unable to delete contact" : "امکان حذف مخاطب وجود ندارد",
     "Value copied to the clipboard" : "مقدار در کلیپ‌بورد کپی شد",
     "Could not copy value to the clipboard." : "امکان کپی کردن مقدار در کلیپ‌بورد وجود نداشت.",
+    "The Nextcloud contacts app is a user interface for Nextcloud's CardDAV server. Easily sync contacts from various devices with your Nextcloud and edit them online.\n\n* 🚀 **Integration with other Nextcloud apps!** Currently Mail and Calendar – more to come.\n* 🎉 **Never forget a birthday!** You can sync birthdays and other recurring events with your Nextcloud Calendar.\n* 👥 **Sharing of Adressbooks!** You want to share your contacts with your friends or coworkers? No problem!\n* 🙈 **We’re not reinventing the wheel!** Based on the great and open SabreDAV library." : "برنامه Nextcloud Contacts یک رابط کاربری برای سرور CardDAV Nextcloud است. به راحتی مخاطبین دستگاه های مختلف را با Nextcloud خود همگام کنید و آنها را به صورت آنلاین ویرایش کنید.\n\n* 🚀 **ادغام با سایر برنامه های Nextcloud!** در حال حاضر Mail و Calendar - موارد بیشتری در راه است.\n* 🎉 **هرگز تولد را فراموش نکنید!** می توانید تولدها و سایر رویدادهای تکرار شونده را با تقویم Nextcloud خود همگام کنید.\n* 👥 **اشتراک گذاری دفترچه آدرس!** می خواهید مخاطبین خود را با دوستان یا همکاران خود به اشتراک بگذارید؟ مشکلی نیست!\n* 🙈 **ما چرخ را دوباره اختراع نمی کنیم!** بر اساس کتابخانه بزرگ و باز SabreDAV.",
     "New team name" : "نام جدید تیم"
 },
 "nplurals=2; plural=(n > 1);");

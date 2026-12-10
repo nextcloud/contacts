@@ -7,7 +7,6 @@ OC.L10N.register(
     "Copy" : "Afrita",
     "Contacts" : "Tengiliðir",
     "A contacts app for Nextcloud" : "Tengiliðaforrit fyrir Nextcloud",
-    "The Nextcloud contacts app is a user interface for Nextcloud's CardDAV server. Easily sync contacts from various devices with your Nextcloud and edit them online.\n\n* 🚀 **Integration with other Nextcloud apps!** Currently Mail and Calendar – more to come.\n* 🎉 **Never forget a birthday!** You can sync birthdays and other recurring events with your Nextcloud Calendar.\n* 👥 **Sharing of Adressbooks!** You want to share your contacts with your friends or coworkers? No problem!\n* 🙈 **We’re not reinventing the wheel!** Based on the great and open SabreDAV library." : "Tengiliðaforritið (Contacts) er notandaviðmót fyrir CardDAV-þjón Nextcloud. Samstilltu á einfaldan máta tengilði af ýmsum tækjum við Nextcloud tölvuskýið og breyttu þeim á netinu.\n\n* 🚀 **Samþætting við önnur Nextcloud forrit!** Nú er það þegar hægt við Tölvupóst (Mail) og Dagatal (Calendar) - fleira er í bígerð.\n* 🎉 **Ekki gleyma framar afmælisdögum!** Þú getur samstillt afmælisdaga og aðra endurtekna atburði við Nextcloud dagatalið þitt.\n* 👥 **Deildu nafnaskránum þínum!** Viltu deila tengiliðum með vinum þínum eða samstarfsmönnum? Ekki vandamál!\n* 🙈 **Við erum ekki að finna upp hjólið!** Byggist á hinu frábæra SabreDAV aðgerðasafni.",
     "Copy to full name" : "Afrita í fullt nafn",
     "Omit year" : "Sleppa ártali",
     "Allow updating avatars from social media" : "Leyfa uppfærslu auðkennismynda af samfélagsnetum",
@@ -301,6 +300,7 @@ OC.L10N.register(
     "Unable to create team {circleName}" : "Tókst ekki að búa til teymið {circleName}",
     "Unable to delete team {circleId}" : "Tókst ekki að eyða teyminu {circleId}",
     "Unable to delete contact" : "Tókst ekki að eyða tengilið",
+    "The Nextcloud contacts app is a user interface for Nextcloud's CardDAV server. Easily sync contacts from various devices with your Nextcloud and edit them online.\n\n* 🚀 **Integration with other Nextcloud apps!** Currently Mail and Calendar – more to come.\n* 🎉 **Never forget a birthday!** You can sync birthdays and other recurring events with your Nextcloud Calendar.\n* 👥 **Sharing of Adressbooks!** You want to share your contacts with your friends or coworkers? No problem!\n* 🙈 **We’re not reinventing the wheel!** Based on the great and open SabreDAV library." : "Tengiliðaforritið (Contacts) er notandaviðmót fyrir CardDAV-þjón Nextcloud. Samstilltu á einfaldan máta tengilði af ýmsum tækjum við Nextcloud tölvuskýið og breyttu þeim á netinu.\n\n* 🚀 **Samþætting við önnur Nextcloud forrit!** Nú er það þegar hægt við Tölvupóst (Mail) og Dagatal (Calendar) - fleira er í bígerð.\n* 🎉 **Ekki gleyma framar afmælisdögum!** Þú getur samstillt afmælisdaga og aðra endurtekna atburði við Nextcloud dagatalið þitt.\n* 👥 **Deildu nafnaskránum þínum!** Viltu deila tengiliðum með vinum þínum eða samstarfsmönnum? Ekki vandamál!\n* 🙈 **Við erum ekki að finna upp hjólið!** Byggist á hinu frábæra SabreDAV aðgerðasafni.",
     "New team name" : "Nýtt heiti teymis"
 },
 "nplurals=2; plural=(n % 10 != 1 || n % 100 == 11);");
