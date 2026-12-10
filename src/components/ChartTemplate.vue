@@ -10,7 +10,7 @@ import { n, t } from '@nextcloud/l10n'
 import { computed } from 'vue'
 import { useRoute } from 'vue-router'
 import NcAvatar from '@nextcloud/vue/components/NcAvatar'
-import IconAccountGroup from 'vue-material-design-icons/AccountGroup.vue'
+import IconAccountGroupOutline from 'vue-material-design-icons/AccountGroupOutline.vue'
 
 const props = defineProps<{
 	/** The chart node to render */
@@ -26,9 +26,16 @@ const reportsSummary = computed(() => {
 	}
 	const direct = n('contacts', '%n report', '%n reports', directReports)
 	return totalReports > directReports
-		? t('contacts', '{direct} · {total} total', { direct, total: totalReports })
+		? t('contacts', '{direct} · {total} people', { direct, total: totalReports })
 		: direct
 })
+
+const teamSize = computed(() => n('contacts', '%n person', '%n people', props.chartData.teamSize))
+
+// The lead first, then the members
+const rows = computed(() => props.chartData.lead
+	? [{ ...props.chartData.lead, isLead: true }, ...props.chartData.members.map((member) => ({ ...member, isLead: false }))]
+	: [])
 
 /**
  * Route to the contact of a person.
@@ -52,40 +59,26 @@ function avatarUrl(person: ChartMember | ChartNode) {
 <template>
 	<div v-if="chartData.isTeam" class="org-chart-team inner-box">
 		<div class="org-chart-team__header">
-			<IconAccountGroup :size="18" />
+			<IconAccountGroupOutline class="org-chart-team__icon" :size="20" />
 			<span class="org-chart-team__name">{{ chartData.fullName }}</span>
-			<span class="org-chart-team__count">{{ chartData.teamSize }}</span>
+			<span class="org-chart-team__size">{{ teamSize }}</span>
 		</div>
 		<router-link
-			v-if="chartData.lead"
-			class="org-chart-team__lead"
-			:to="contactRoute(chartData.lead.key)">
+			v-for="row in rows"
+			:key="row.uid"
+			class="org-chart-team__row"
+			:to="contactRoute(row.key)">
 			<NcAvatar
 				disableTooltip
 				isNoUser
-				:displayName="chartData.lead.fullName"
-				:url="avatarUrl(chartData.lead)"
-				:size="40" />
-			<span class="org-chart-team__text">
-				<span class="org-chart-team__badge">{{ t('contacts', 'Lead') }}</span>
-				<span class="org-chart-team__lead-name">{{ chartData.lead.fullName }}</span>
+				:displayName="row.fullName"
+				:url="avatarUrl(row)"
+				:size="32" />
+			<span class="org-chart-text">
+				<span class="org-chart-text__name">{{ row.fullName }}</span>
+				<span v-if="row.title" class="org-chart-text__sub">{{ row.title }}</span>
 			</span>
-		</router-link>
-		<router-link
-			v-for="member in chartData.members"
-			:key="member.uid"
-			class="org-chart-team__member"
-			:to="contactRoute(member.key)">
-			<NcAvatar
-				disableTooltip
-				isNoUser
-				:displayName="member.fullName"
-				:url="avatarUrl(member)"
-				:size="28" />
-			<span class="org-chart-team__text">
-				<span class="org-chart-team__member-name">{{ member.fullName }}</span>
-				<span v-if="member.title" class="org-chart-team__title">{{ member.title }}</span>
-			</span>
+			<span v-if="row.isLead" class="org-chart-team__lead">{{ t('contacts', 'Lead') }}</span>
 		</router-link>
 	</div>
 
@@ -99,152 +92,116 @@ function avatarUrl(person: ChartMember | ChartNode) {
 			:displayName="chartData.fullName"
 			:url="avatarUrl(chartData)"
 			:size="44" />
-		<span class="org-chart-person__text">
-			<span class="org-chart-person__name">{{ chartData.fullName }}</span>
-			<span v-if="chartData.title" class="org-chart-person__title">{{ chartData.title }}</span>
-			<span v-if="reportsSummary" class="org-chart-person__reports">{{ reportsSummary }}</span>
+		<span class="org-chart-text">
+			<span class="org-chart-text__name">{{ chartData.fullName }}</span>
+			<span v-if="chartData.title" class="org-chart-text__sub">{{ chartData.title }}</span>
+			<span v-if="reportsSummary" class="org-chart-text__sub">{{ reportsSummary }}</span>
 		</span>
 	</router-link>
 </template>
 
 <style lang="scss" scoped>
-%ellipsis {
-	overflow: hidden;
-	text-overflow: ellipsis;
-	white-space: nowrap;
-}
-
 .inner-box {
 	box-sizing: border-box;
-	border-radius: var(--border-radius-container-large, var(--border-radius-large));
+	overflow: hidden;
+	border: 1px solid var(--color-border-dark);
+	border-radius: var(--border-radius-container, var(--border-radius-large));
+	background-color: var(--color-main-background);
+	color: var(--color-main-text);
 }
 
 .inner-box-highlight {
-	outline: 2px solid var(--color-primary-element);
-	outline-offset: -2px;
+	border: 2px solid var(--color-primary-element);
+}
+
+.org-chart-text {
+	display: flex;
+	flex-direction: column;
+	min-width: 0;
+	line-height: 1.35;
+
+	&__name,
+	&__sub {
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
+
+	&__name {
+		font-weight: bold;
+	}
+
+	&__sub {
+		color: var(--color-text-maxcontrast);
+		font-size: var(--font-size-small, 13px);
+	}
 }
 
 .org-chart-person {
 	display: flex;
 	align-items: center;
 	gap: calc(var(--default-grid-baseline) * 3);
-	height: 84px;
+	height: 80px;
 	padding: calc(var(--default-grid-baseline) * 3);
-	border: 1px solid var(--color-border);
-	background-color: var(--color-main-background);
-	box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
-	color: var(--color-main-text);
 
 	&:hover {
-		border-color: var(--color-border-maxcontrast);
-	}
-
-	&__text {
-		display: flex;
-		flex-direction: column;
-		min-width: 0;
-	}
-
-	&__name {
-		@extend %ellipsis;
-		font-weight: bold;
-	}
-
-	&__title,
-	&__reports {
-		@extend %ellipsis;
-		color: var(--color-text-maxcontrast);
-	}
-
-	&__reports {
-		font-size: var(--font-size-small, 13px);
+		background-color: var(--color-background-hover);
 	}
 }
 
 .org-chart-team {
-	display: flex;
-	flex-direction: column;
-	gap: var(--default-grid-baseline);
-	padding: calc(var(--default-grid-baseline) * 2);
-	background-color: var(--color-background-dark);
-	color: var(--color-main-text);
-
 	&__header {
 		display: flex;
 		align-items: center;
 		gap: calc(var(--default-grid-baseline) * 2);
-		height: 32px;
-		padding-inline: calc(var(--default-grid-baseline) * 2);
+		height: 46px;
+		padding-inline: calc(var(--default-grid-baseline) * 3);
+		border-bottom: 1px solid var(--color-border);
+	}
+
+	&__icon {
 		color: var(--color-text-maxcontrast);
 	}
 
 	&__name {
-		@extend %ellipsis;
 		flex: 1;
+		overflow: hidden;
 		font-weight: bold;
-		text-transform: uppercase;
-		letter-spacing: 0.04em;
+		text-overflow: ellipsis;
+		white-space: nowrap;
 	}
 
-	&__count {
-		padding-inline: calc(var(--default-grid-baseline) * 2);
-		border-radius: var(--border-radius-pill);
-		background-color: var(--color-main-background);
+	&__size {
+		color: var(--color-text-maxcontrast);
+		font-size: var(--font-size-small, 13px);
 	}
 
-	&__lead,
-	&__member {
+	&__row {
 		display: flex;
 		align-items: center;
-		gap: calc(var(--default-grid-baseline) * 2);
-		border-radius: var(--border-radius-element, var(--border-radius-large));
+		gap: calc(var(--default-grid-baseline) * 2.5);
+		height: 54px;
+		padding-inline: calc(var(--default-grid-baseline) * 3);
 		color: var(--color-main-text);
-	}
 
-	&__lead {
-		height: 60px;
-		padding: calc(var(--default-grid-baseline) * 2);
-		margin-bottom: var(--default-grid-baseline);
-		border: 1px solid var(--color-border);
-		background-color: var(--color-main-background);
-	}
-
-	&__member {
-		height: 44px;
-		padding-inline: calc(var(--default-grid-baseline) * 2);
+		& + & {
+			border-top: 1px solid var(--color-border);
+		}
 
 		&:hover {
 			background-color: var(--color-background-hover);
 		}
 	}
 
-	&__text {
-		display: flex;
-		flex-direction: column;
-		min-width: 0;
-	}
-
-	&__badge {
-		color: var(--color-primary-element);
-		font-size: 11px;
-		font-weight: bold;
-		text-transform: uppercase;
-		letter-spacing: 0.04em;
-	}
-
-	&__lead-name {
-		@extend %ellipsis;
-		font-weight: bold;
-	}
-
-	&__member-name {
-		@extend %ellipsis;
-	}
-
-	&__title {
-		@extend %ellipsis;
-		color: var(--color-text-maxcontrast);
-		font-size: var(--font-size-small, 13px);
+	&__lead {
+		flex-shrink: 0;
+		margin-inline-start: auto;
+		padding-inline: calc(var(--default-grid-baseline) * 2);
+		border-radius: var(--border-radius-small, 4px);
+		background-color: var(--color-background-dark);
+		font-size: 12px;
+		font-weight: 500;
+		line-height: 20px;
 	}
 }
 </style>

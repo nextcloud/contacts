@@ -50,18 +50,23 @@ const selectedChart = computed({
 })
 
 // Sizes of the cards rendered by ChartTemplate
-const NODE_WIDTH = 240
-const PERSON_HEIGHT = 84
-const TEAM_BASE_HEIGHT = 120
-const TEAM_MEMBER_HEIGHT = 48
+const NODE_WIDTH = 256
+const PERSON_HEIGHT = 80
+const TEAM_HEADER_HEIGHT = 48
+// a row of 54px plus its 1px divider
+const TEAM_ROW_HEIGHT = 55
+
+// mdi chevron-up / chevron-down, the expand button is plain HTML rendered by d3
+const CHEVRON_UP = 'M7.41,15.41L12,10.83L16.59,15.41L18,14L12,8L6,14L7.41,15.41Z'
+const CHEVRON_DOWN = 'M7.41,8.58L12,13.17L16.59,8.58L18,10L12,16L6,10L7.41,8.58Z'
 
 /**
- * Height of a node, a team column grows with its members.
+ * Height of a node, a team card grows with its lead and members.
  *
  * @param node The chart node
  */
 function nodeHeight(node: ChartNode) {
-	return node.isTeam ? TEAM_BASE_HEIGHT + node.members.length * TEAM_MEMBER_HEIGHT : PERSON_HEIGHT
+	return node.isTeam ? TEAM_HEADER_HEIGHT + (1 + node.members.length) * TEAM_ROW_HEIGHT : PERSON_HEIGHT
 }
 
 /**
@@ -85,7 +90,7 @@ function render() {
 		.siblingsMargin(() => 20)
 		.neighbourMargin(() => 40)
 		.nodeContent(() => '')
-		.buttonContent(({ node }) => `<div class="org-chart-expand">${node.children ? '−' : '+'} ${node.data._directSubordinatesPaging}</div>`)
+		.buttonContent(({ node }) => `<div class="org-chart-expand"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="${node.children ? CHEVRON_UP : CHEVRON_DOWN}"/></svg>${node.data._directSubordinatesPaging}</div>`)
 		.nodeUpdate(function(this: SVGGElement, d) {
 			// Render the vue component of each node once
 			const containerHTMLElement = this.querySelector('.node-foreign-object-div')
@@ -107,7 +112,7 @@ function render() {
 		.linkUpdate(function(this: SVGPathElement, d) {
 			d3.select(this)
 				.attr('stroke', d.data._upToTheRootHighlighted ? 'var(--color-primary-element)' : 'var(--color-border-maxcontrast)')
-				.attr('stroke-width', d.data._upToTheRootHighlighted ? 2 : 1.5)
+				.attr('stroke-width', d.data._upToTheRootHighlighted ? 2 : 1)
 			if (d.data._upToTheRootHighlighted) {
 				d3.select(this).raise()
 			}
@@ -143,7 +148,7 @@ onMounted(render)
 
 <template>
 	<div class="org-chart">
-		<div class="org-chart__header">
+		<div class="org-chart__toolbar">
 			<h2 class="org-chart__title">
 				{{ t('contacts', 'Organization chart') }}
 			</h2>
@@ -156,45 +161,42 @@ onMounted(render)
 				:clearable="false"
 				:searchable="false"
 				label="label" />
-		</div>
-		<div class="org-chart__toolbar" role="toolbar" :aria-label="t('contacts', 'Chart controls')">
-			<NcButton
-				variant="tertiary"
-				:aria-label="t('contacts', 'Zoom in')"
-				:title="t('contacts', 'Zoom in')"
-				@click="chart?.zoomIn()">
-				<template #icon>
-					<IconMagnifyPlusOutline :size="20" />
-				</template>
-			</NcButton>
-			<NcButton
-				variant="tertiary"
-				:aria-label="t('contacts', 'Zoom out')"
-				:title="t('contacts', 'Zoom out')"
-				@click="chart?.zoomOut()">
-				<template #icon>
-					<IconMagnifyMinusOutline :size="20" />
-				</template>
-			</NcButton>
-			<NcButton
-				variant="tertiary"
-				:aria-label="t('contacts', 'Fit to screen')"
-				:title="t('contacts', 'Fit to screen')"
-				@click="chart?.fit()">
-				<template #icon>
-					<IconFitToScreenOutline :size="20" />
-				</template>
-			</NcButton>
-			<NcButton
-				variant="tertiary"
-				:aria-label="expandedAll ? t('contacts', 'Collapse all') : t('contacts', 'Expand all')"
-				:title="expandedAll ? t('contacts', 'Collapse all') : t('contacts', 'Expand all')"
-				@click="toggleAll">
-				<template #icon>
-					<IconArrowCollapseAll v-if="expandedAll" :size="20" />
-					<IconArrowExpandAll v-else :size="20" />
-				</template>
-			</NcButton>
+			<div class="org-chart__actions" role="toolbar" :aria-label="t('contacts', 'Chart controls')">
+				<NcButton
+					variant="tertiary"
+					:aria-label="t('contacts', 'Zoom in')"
+					:title="t('contacts', 'Zoom in')"
+					@click="chart?.zoomIn()">
+					<template #icon>
+						<IconMagnifyPlusOutline :size="20" />
+					</template>
+				</NcButton>
+				<NcButton
+					variant="tertiary"
+					:aria-label="t('contacts', 'Zoom out')"
+					:title="t('contacts', 'Zoom out')"
+					@click="chart?.zoomOut()">
+					<template #icon>
+						<IconMagnifyMinusOutline :size="20" />
+					</template>
+				</NcButton>
+				<NcButton
+					variant="tertiary"
+					:aria-label="t('contacts', 'Fit to screen')"
+					:title="t('contacts', 'Fit to screen')"
+					@click="chart?.fit()">
+					<template #icon>
+						<IconFitToScreenOutline :size="20" />
+					</template>
+				</NcButton>
+				<NcButton variant="secondary" @click="toggleAll">
+					<template #icon>
+						<IconArrowCollapseAll v-if="expandedAll" :size="20" />
+						<IconArrowExpandAll v-else :size="20" />
+					</template>
+					{{ expandedAll ? t('contacts', 'Collapse all') : t('contacts', 'Expand all') }}
+				</NcButton>
+			</div>
 		</div>
 		<div ref="container" class="org-chart__container" />
 	</div>
@@ -202,42 +204,37 @@ onMounted(render)
 
 <style lang="scss" scoped>
 .org-chart {
-	position: relative;
 	display: flex;
 	flex-direction: column;
 	height: 100%;
 
-	&__header {
+	&__toolbar {
 		display: flex;
+		flex-shrink: 0;
 		align-items: center;
 		gap: calc(var(--default-grid-baseline) * 3);
-		min-height: var(--default-clickable-area);
+		min-height: 56px;
 		// Leave room for the navigation toggle
-		padding: calc(var(--default-grid-baseline) * 2) calc(var(--default-grid-baseline) * 4) calc(var(--default-grid-baseline) * 2) calc(var(--default-clickable-area) + var(--default-grid-baseline) * 4);
+		padding-block: var(--default-grid-baseline);
+		padding-inline: calc(var(--default-clickable-area) + var(--default-grid-baseline) * 4) calc(var(--default-grid-baseline) * 4);
 		border-bottom: 1px solid var(--color-border);
 	}
 
 	&__title {
 		margin: 0;
-		font-size: 20px;
+		font-size: 17px;
+		font-weight: var(--font-weight-heading, 600);
 	}
 
 	&__select {
-		min-width: 280px;
+		min-width: 260px;
 	}
 
-	&__toolbar {
-		position: absolute;
-		top: calc(var(--default-clickable-area) + var(--default-grid-baseline) * 7);
-		inset-inline-end: calc(var(--default-grid-baseline) * 3);
-		z-index: 1;
+	&__actions {
 		display: flex;
+		align-items: center;
 		gap: var(--default-grid-baseline);
-		padding: var(--default-grid-baseline);
-		border: 1px solid var(--color-border);
-		border-radius: var(--border-radius-container-large, var(--border-radius-large));
-		background-color: var(--color-main-background);
-		box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+		margin-inline-start: auto;
 	}
 
 	&__container {
@@ -253,10 +250,11 @@ onMounted(render)
 			display: inline-flex;
 			align-items: center;
 			justify-content: center;
-			min-width: 36px;
-			height: 22px;
-			margin: 9px 2px;
-			padding-inline: var(--default-grid-baseline);
+			gap: 2px;
+			min-width: var(--clickable-area-small, 24px);
+			height: var(--clickable-area-small, 24px);
+			margin: 8px 2px;
+			padding-inline: 6px;
 			border: 1px solid var(--color-border-maxcontrast);
 			border-radius: var(--border-radius-pill);
 			background-color: var(--color-main-background);
