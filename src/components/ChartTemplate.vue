@@ -10,11 +10,18 @@ import { n, t } from '@nextcloud/l10n'
 import { computed } from 'vue'
 import { useRoute } from 'vue-router'
 import NcAvatar from '@nextcloud/vue/components/NcAvatar'
+import NcButton from '@nextcloud/vue/components/NcButton'
 import IconAccountGroupOutline from 'vue-material-design-icons/AccountGroupOutline.vue'
+import IconChevronDown from 'vue-material-design-icons/ChevronDown.vue'
+import IconChevronUp from 'vue-material-design-icons/ChevronUp.vue'
 
 const props = defineProps<{
 	/** The chart node to render */
 	chartData: ChartNode
+	/** The sub-nodes currently shown, shared by every node of the chart */
+	openNodeIds: ReadonlySet<string>
+	/** Show or hide a sub-node */
+	onToggle: (nodeId: string) => void
 }>()
 
 const route = useRoute()
@@ -36,6 +43,17 @@ const departmentSize = computed(() => n('contacts', '%n person', '%n people', pr
 const rows = computed(() => props.chartData.lead
 	? [{ ...props.chartData.lead, isLead: true }, ...props.chartData.members.map((member) => ({ ...member, isLead: false }))]
 	: [])
+
+/**
+ * Label of the button showing the department or reports of a member
+ *
+ * @param row The member
+ */
+function toggleLabel(row: ChartMember) {
+	return props.openNodeIds.has(row.subNodeId!)
+		? t('contacts', 'Hide who reports to {name}', { name: row.fullName })
+		: t('contacts', 'Show who reports to {name}', { name: row.fullName })
+}
 
 /**
  * Route to the contact of a person.
@@ -63,23 +81,34 @@ function avatarUrl(person: ChartMember | ChartNode) {
 			<span class="org-chart-department__name">{{ chartData.fullName }}</span>
 			<span class="org-chart-department__size">{{ departmentSize }}</span>
 		</div>
-		<router-link
-			v-for="row in rows"
-			:key="row.uid"
-			class="org-chart-department__row"
-			:to="contactRoute(row.key)">
-			<NcAvatar
-				disableTooltip
-				isNoUser
-				:displayName="row.fullName"
-				:url="avatarUrl(row)"
-				:size="32" />
-			<span class="org-chart-text">
-				<span class="org-chart-text__name">{{ row.fullName }}</span>
-				<span v-if="row.title" class="org-chart-text__sub">{{ row.title }}</span>
-			</span>
+		<div v-for="row in rows" :key="row.uid" class="org-chart-department__row">
+			<router-link class="org-chart-department__person" :to="contactRoute(row.key)">
+				<NcAvatar
+					disableTooltip
+					isNoUser
+					:displayName="row.fullName"
+					:url="avatarUrl(row)"
+					:size="32" />
+				<span class="org-chart-text">
+					<span class="org-chart-text__name">{{ row.fullName }}</span>
+					<span v-if="row.title" class="org-chart-text__sub">{{ row.title }}</span>
+				</span>
+			</router-link>
 			<span v-if="row.isLead" class="org-chart-department__lead">{{ t('contacts', 'Lead') }}</span>
-		</router-link>
+			<NcButton
+				v-else-if="row.subNodeId"
+				variant="tertiary"
+				size="small"
+				:aria-label="toggleLabel(row)"
+				:title="toggleLabel(row)"
+				:aria-expanded="openNodeIds.has(row.subNodeId) ? 'true' : 'false'"
+				@click.stop="onToggle(row.subNodeId)">
+				<template #icon>
+					<IconChevronUp v-if="openNodeIds.has(row.subNodeId)" :size="20" />
+					<IconChevronDown v-else :size="20" />
+				</template>
+			</NcButton>
+		</div>
 	</div>
 
 	<router-link
@@ -179,7 +208,7 @@ function avatarUrl(person: ChartMember | ChartNode) {
 	&__row {
 		display: flex;
 		align-items: center;
-		gap: calc(var(--default-grid-baseline) * 2.5);
+		gap: calc(var(--default-grid-baseline) * 2);
 		height: 54px;
 		padding-inline: calc(var(--default-grid-baseline) * 3);
 		color: var(--color-main-text);
@@ -191,6 +220,16 @@ function avatarUrl(person: ChartMember | ChartNode) {
 		&:hover {
 			background-color: var(--color-background-hover);
 		}
+	}
+
+	&__person {
+		display: flex;
+		flex: 1;
+		align-items: center;
+		gap: calc(var(--default-grid-baseline) * 2.5);
+		min-width: 0;
+		height: 100%;
+		color: var(--color-main-text);
 	}
 
 	&__lead {

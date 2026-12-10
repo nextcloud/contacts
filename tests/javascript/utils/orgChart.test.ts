@@ -5,7 +5,7 @@
 
 import type { ChartNode, ChartPerson } from '../../../src/utils/orgChart.ts'
 
-import { buildChart, getChartHeads } from '../../../src/utils/orgChart.ts'
+import { buildChart, getChartHeads, visibleNodes } from '../../../src/utils/orgChart.ts'
 
 function people(list: Array<[string, string | null, string[]]>): Map<string, ChartPerson> {
 	return new Map(list.map(([uid, managerUid, departments]) => [uid, {
@@ -78,7 +78,7 @@ describe('buildChart', () => {
 
 		expect(tree(buildChart(org, org.get('head')!))).toStrictEqual([
 			'head',
-			'  [Core] lead | dev',
+			'  [Core] lead | dev, senior',
 			'    senior',
 			'      junior',
 		])
@@ -99,7 +99,7 @@ describe('buildChart', () => {
 
 		expect(tree(buildChart(org, org.get('head')!))).toStrictEqual([
 			'head',
-			'  [Identity] sam | jamie',
+			'  [Identity] sam | alex, drew, jamie',
 			'    [Login] alex | nina, omar',
 			'    drew',
 			'      [SSO] drew* | pia',
@@ -195,6 +195,46 @@ describe('buildChart', () => {
 		org.set('loop', { ...org.get('c')!, uid: 'loop', managerUid: 'loop' })
 
 		expect(tree(buildChart(org, org.get('head')!))).toStrictEqual(['head', '  a', '    b', '      c'])
+	})
+})
+
+describe('visibleNodes', () => {
+	const org = people([
+		['head', null, []],
+		['sam', 'head', ['Identity']],
+		['alex', 'sam', ['Identity']],
+		['nina', 'alex', ['Login']],
+		['drew', 'sam', ['Identity']],
+		['pia', 'drew', ['SSO']],
+		['lead', 'head', ['Core']],
+		['intern', 'lead', []],
+	])
+	const nodes = buildChart(org, org.get('head')!)
+	const shown = (open: string[]) => visibleNodes(nodes, new Set(open)).map((node) => node.nodeId)
+
+	test('hides the sub-departments of department members until their row is opened', () => {
+		expect(shown([])).toStrictEqual([
+			'head',
+			'head/department:Identity',
+			'head/department:Core',
+		])
+	})
+
+	test('shows only the opened sub-department', () => {
+		expect(shown(['head/department:Identity/department:Login'])).toStrictEqual([
+			'head',
+			'head/department:Identity',
+			'head/department:Identity/department:Login',
+			'head/department:Core',
+		])
+	})
+
+	test('every member managing people links to a node of the chart', () => {
+		const ids = new Set(nodes.map((node) => node.nodeId))
+		const links = nodes.flatMap((node) => node.members.map((m) => m.subNodeId)).filter((id) => id !== null)
+
+		expect(links).toHaveLength(3)
+		expect(links.every((id) => ids.has(id!))).toBe(true)
 	})
 })
 

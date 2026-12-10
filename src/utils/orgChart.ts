@@ -29,6 +29,8 @@ export interface ChartPerson {
 }
 
 export interface ChartMember {
+	/** For someone managing people: the node holding their department or reports, shown on demand */
+	subNodeId: string | null
 	uid: string
 	key: string
 	fullName: string
@@ -57,7 +59,7 @@ export interface ChartNode {
 	lead: ChartMember | null
 	/** Department column: the lead is the manager above, shown a second time */
 	leadIsRepeat: boolean
-	/** Department column: the members without reports of their own, listed in the column */
+	/** Department column: the members, lead excluded; the ones managing people link to the node below */
 	members: ChartMember[]
 	/** Department column: everyone in the department under this manager, lead included */
 	departmentSize: number
@@ -102,6 +104,7 @@ export function buildChart(people: Map<string, ChartPerson>, head: ChartPerson):
 	const hasReports = (person: ChartPerson) => reports(person).length > 0
 	const managesInDepartment = (person: ChartPerson, department: string) => reports(person).some((report) => report.departments.includes(department))
 	const member = (person: ChartPerson): ChartMember => ({
+		subNodeId: null,
 		uid: person.uid,
 		key: person.key,
 		fullName: person.fullName,
@@ -222,18 +225,22 @@ export function buildChart(people: Map<string, ChartPerson>, head: ChartPerson):
 			totalReports: 0,
 			lead: member(lead ?? manager),
 			leadIsRepeat: !lead,
-			members: others.filter((person) => !hasReports(person)).map(member),
+			members: others.map(member),
 			departmentSize: 1 + others.length,
 		})
 
+		const departmentNode = nodes[nodes.length - 1]
 		for (const person of others.filter(hasReports)) {
+			const row = departmentNode.members.find((m) => m.uid === person.uid)!
 			// Someone who only manages one sub-department is shown as its lead, not as a card above it
 			const subDepartment = onlySubDepartment(person, department)
 			if (subDepartment !== null && !expanded.has(person.uid)) {
 				expanded.add(person.uid)
+				row.subNodeId = `${nodeId}/department:${subDepartment}`
 				addColumn(subDepartment, person, reports(person), nodeId, true)
 			} else {
-				expand(person, addPerson(person, nodeId), department)
+				row.subNodeId = addPerson(person, nodeId)
+				expand(person, row.subNodeId, department)
 			}
 		}
 		if (lead) {
@@ -243,4 +250,24 @@ export function buildChart(people: Map<string, ChartPerson>, head: ChartPerson):
 
 	expand(head, addPerson(head, null), head.departments[0] ?? null)
 	return nodes
+}
+
+/**
+ * The nodes to draw: a department member's own department or reports only show once
+ * their row is opened, everything else always shows.
+ *
+ * @param nodes The nodes of a chart
+ * @param openNodeIds The ids of the opened sub-nodes
+ */
+export function visibleNodes(nodes: ChartNode[], openNodeIds: ReadonlySet<string>): ChartNode[] {
+	const onDemand = new Set(nodes.flatMap((node) => node.members.map((m) => m.subNodeId)).filter((id): id is string => id !== null))
+	const hidden = new Set<string>()
+	for (const node of nodes) {
+		// Parents come before their children in the list
+		const parentHidden = node.parentNodeId !== null && hidden.has(node.parentNodeId)
+		if (parentHidden || (onDemand.has(node.nodeId) && !openNodeIds.has(node.nodeId))) {
+			hidden.add(node.nodeId)
+		}
+	}
+	return nodes.filter((node) => !hidden.has(node.nodeId))
 }
