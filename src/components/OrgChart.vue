@@ -4,12 +4,13 @@
 -->
 
 <script setup lang="ts">
+import type { App } from 'vue'
 import type { ChartNode } from '../utils/orgChart.ts'
 
 import { getCanonicalLocale, t } from '@nextcloud/l10n'
 import * as d3 from 'd3'
 import { OrgChart } from 'd3-org-chart'
-import { computed, createApp, onMounted, ref, useTemplateRef, watch } from 'vue'
+import { computed, createApp, onBeforeUnmount, onMounted, reactive, ref, useTemplateRef, watch } from 'vue'
 import NcButton from '@nextcloud/vue/components/NcButton'
 import NcSelect from '@nextcloud/vue/components/NcSelect'
 import IconArrowCollapseAll from 'vue-material-design-icons/ArrowCollapseAll.vue'
@@ -19,6 +20,7 @@ import IconMagnifyMinusOutline from 'vue-material-design-icons/MagnifyMinusOutli
 import IconMagnifyPlusOutline from 'vue-material-design-icons/MagnifyPlusOutline.vue'
 import ChartTemplate from './ChartTemplate.vue'
 import LegacyGlobalMixin from '../mixins/LegacyGlobalMixin.js'
+import { visibleNodes } from '../utils/orgChart.ts'
 import router from './../router/index.js'
 
 const props = withDefaults(defineProps<{
@@ -28,12 +30,18 @@ const props = withDefaults(defineProps<{
 	data: () => [],
 })
 
-type ChartNodeState = ChartNode & { rendered?: HTMLElement, _highlighted?: boolean, _upToTheRootHighlighted?: boolean }
+type ChartNodeState = ChartNode & { _highlighted?: boolean, _upToTheRootHighlighted?: boolean }
 
 const container = useTemplateRef<HTMLDivElement>('container')
 const selected = ref(0)
 const expandedAll = ref(false)
+// The sub-teams opened from a team card row, read by every node
+const openNodeIds = reactive(new Set<string>())
 let chart: OrgChart<ChartNodeState> | null = null
+// One state object per node, kept across draws so d3 remembers what is expanded
+let states = new Map<string, ChartNodeState>()
+// One vue app per drawn node, kept across draws
+const apps = new Map<string, { app: App, element: HTMLElement }>()
 
 const charts = computed(() => props.data
 	.map((nodes, index) => {
@@ -70,19 +78,50 @@ function nodeHeight(node: ChartNode) {
 }
 
 /**
- * Draw the selected chart.
+ * Forget the drawn nodes and what was opened, for a new chart.
  */
-function render() {
+function reset() {
+	for (const { app } of apps.values()) {
+		app.unmount()
+	}
+	apps.clear()
+	openNodeIds.clear()
+	expandedAll.value = false
+	states = new Map((props.data[selected.value] ?? []).map((node) => [node.nodeId, { ...node }]))
+}
+
+/**
+ * The element of the vue app rendering a node, created on first use.
+ *
+ * @param node The node to render
+ */
+function nodeElement(node: ChartNodeState) {
+	let entry = apps.get(node.nodeId)
+	if (!entry) {
+		const app = createApp(ChartTemplate, { chartData: node, openNodeIds, onToggle: toggle })
+		app.use(router)
+		app.mixin(LegacyGlobalMixin)
+		const element = document.createElement('div')
+		app.mount(element)
+		entry = { app, element }
+		apps.set(node.nodeId, entry)
+	}
+	return entry.element
+}
+
+/**
+ * Draw the selected chart, with the opened sub-teams only.
+ */
+function draw() {
 	const nodes = props.data[selected.value]
 	if (!nodes?.length || !container.value) {
 		return
 	}
 	chart ??= new OrgChart<ChartNodeState>()
-	expandedAll.value = false
 
 	chart
 		.container(container.value as unknown as string)
-		.data(nodes.map((node) => ({ ...node })))
+		.data(visibleNodes(nodes, openNodeIds).map((node) => states.get(node.nodeId)!))
 		.compact(false)
 		.nodeWidth(() => NODE_WIDTH)
 		.nodeHeight((d) => nodeHeight(d.data))
@@ -92,19 +131,7 @@ function render() {
 		.nodeContent(() => '')
 		.buttonContent(({ node }) => `<div class="org-chart-expand"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="${node.children ? CHEVRON_UP : CHEVRON_DOWN}"/></svg>${node.data._directSubordinatesPaging}</div>`)
 		.nodeUpdate(function(this: SVGGElement, d) {
-			// Render the vue component of each node once
-			const containerHTMLElement = this.querySelector('.node-foreign-object-div')
-			if (containerHTMLElement) {
-				if (!d.data.rendered) {
-					const app = createApp(ChartTemplate, { chartData: d.data })
-					app.use(router)
-					app.mixin(LegacyGlobalMixin)
-					d.data.rendered = document.createElement('div')
-					app.mount(d.data.rendered)
-				}
-				containerHTMLElement.appendChild(d.data.rendered)
-			}
-
+			this.querySelector('.node-foreign-object-div')?.appendChild(nodeElement(d.data))
 			d3.select(this)
 				.select('.inner-box')
 				.classed('inner-box-highlight', !!(d.data._highlighted || d.data._upToTheRootHighlighted))
@@ -129,21 +156,50 @@ function render() {
 }
 
 /**
- * Open or close every node.
+ * Show or hide the sub-team or reports of a team member.
+ *
+ * @param nodeId The node holding them
+ */
+function toggle(nodeId: string) {
+	if (openNodeIds.has(nodeId)) {
+		openNodeIds.delete(nodeId)
+	} else {
+		openNodeIds.add(nodeId)
+	}
+	draw()
+}
+
+/**
+ * Open or close everything.
  */
 function toggleAll() {
-	expandedAll.value = !expandedAll.value
-	if (expandedAll.value) {
+	const expand = !expandedAll.value
+	reset()
+	if (expand) {
+		for (const node of props.data[selected.value] ?? []) {
+			node.members.forEach((member) => member.subNodeId && openNodeIds.add(member.subNodeId))
+		}
+		expandedAll.value = true
+	}
+	draw()
+	if (expand) {
 		chart?.expandAll()
-	} else {
-		chart?.collapseAll()
 	}
 	chart?.fit()
 }
 
-watch(() => props.data, render)
-watch(selected, render)
-onMounted(render)
+/**
+ * Draw a new chart from scratch.
+ */
+function redraw() {
+	reset()
+	draw()
+}
+
+watch(() => props.data, redraw)
+watch(selected, redraw)
+onMounted(redraw)
+onBeforeUnmount(reset)
 </script>
 
 <template>

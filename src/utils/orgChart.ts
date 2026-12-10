@@ -17,6 +17,8 @@ export interface ChartPerson {
 }
 
 export interface ChartMember {
+	/** For someone managing people: the node holding their team or reports, shown on demand */
+	subNodeId: string | null
 	uid: string
 	key: string
 	fullName: string
@@ -45,7 +47,7 @@ export interface ChartNode {
 	lead: ChartMember | null
 	/** Team column: the lead is the manager above, shown a second time */
 	leadIsRepeat: boolean
-	/** Team column: the members without reports of their own, listed in the column */
+	/** Team column: the members, lead excluded; the ones managing people link to the node below */
 	members: ChartMember[]
 	/** Team column: everyone in the team under this manager, lead included */
 	teamSize: number
@@ -90,6 +92,7 @@ export function buildChart(people: Map<string, ChartPerson>, head: ChartPerson):
 	const hasReports = (person: ChartPerson) => reports(person).length > 0
 	const managesInTeam = (person: ChartPerson, team: string) => reports(person).some((report) => report.teams.includes(team))
 	const member = (person: ChartPerson): ChartMember => ({
+		subNodeId: null,
 		uid: person.uid,
 		key: person.key,
 		fullName: person.fullName,
@@ -210,18 +213,22 @@ export function buildChart(people: Map<string, ChartPerson>, head: ChartPerson):
 			totalReports: 0,
 			lead: member(lead ?? manager),
 			leadIsRepeat: !lead,
-			members: others.filter((person) => !hasReports(person)).map(member),
+			members: others.map(member),
 			teamSize: 1 + others.length,
 		})
 
+		const teamNode = nodes[nodes.length - 1]
 		for (const person of others.filter(hasReports)) {
+			const row = teamNode.members.find((m) => m.uid === person.uid)!
 			// Someone who only manages one sub-team is shown as its lead, not as a card above it
 			const subTeam = onlySubTeam(person, team)
 			if (subTeam !== null && !expanded.has(person.uid)) {
 				expanded.add(person.uid)
+				row.subNodeId = `${nodeId}/team:${subTeam}`
 				addColumn(subTeam, person, reports(person), nodeId, true)
 			} else {
-				expand(person, addPerson(person, nodeId), team)
+				row.subNodeId = addPerson(person, nodeId)
+				expand(person, row.subNodeId, team)
 			}
 		}
 		if (lead) {
@@ -231,4 +238,24 @@ export function buildChart(people: Map<string, ChartPerson>, head: ChartPerson):
 
 	expand(head, addPerson(head, null), head.teams[0] ?? null)
 	return nodes
+}
+
+/**
+ * The nodes to draw: a team member's own team or reports only show once
+ * their row is opened, everything else always shows.
+ *
+ * @param nodes The nodes of a chart
+ * @param openNodeIds The ids of the opened sub-nodes
+ */
+export function visibleNodes(nodes: ChartNode[], openNodeIds: ReadonlySet<string>): ChartNode[] {
+	const onDemand = new Set(nodes.flatMap((node) => node.members.map((m) => m.subNodeId)).filter((id): id is string => id !== null))
+	const hidden = new Set<string>()
+	for (const node of nodes) {
+		// Parents come before their children in the list
+		const parentHidden = node.parentNodeId !== null && hidden.has(node.parentNodeId)
+		if (parentHidden || (onDemand.has(node.nodeId) && !openNodeIds.has(node.nodeId))) {
+			hidden.add(node.nodeId)
+		}
+	}
+	return nodes.filter((node) => !hidden.has(node.nodeId))
 }
