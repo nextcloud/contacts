@@ -43,6 +43,21 @@ Long story short, we suggest you use the Notes field to add your custom data :)
 
 If you'd like to join, just go through the [issue list](https://github.com/nextcloud/contacts/issues) and fix some. :)
 
+## Audit log
+
+When the `admin_audit` app is enabled, Contacts writes these entries to the audit log:
+
+| Operation | Logged when |
+|-----------|-------------|
+| `contacts.federated_invite.created` | A user creates a federated (OCM) contact invite |
+| `contacts.federated_invite.deleted` | A user deletes an open federated contact invite |
+| `contacts.federated_invite.accepted` | A user accepts a federated contact invite from a remote provider |
+| `contacts.federated_invite.remote_accepted` | A remote user accepts an invite created on this server |
+| `contacts.ocm_config.updated` | An administrator changes an OCM invite setting |
+| `contacts.config.updated` | An administrator changes the social sync setting |
+
+Changes to address books and contacts themselves, including imports, are logged by the server's DAV app.
+
 ## Build the app
 
 ``` bash

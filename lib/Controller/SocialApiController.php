@@ -8,10 +8,12 @@
 namespace OCA\Contacts\Controller;
 
 use OCA\Contacts\AppInfo\Application;
+use OCA\Contacts\AuditLog\Operation;
 use OCA\Contacts\Service\SocialApiService;
 use OCP\AppFramework\ApiController;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
+use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IConfig;
 use OCP\IRequest;
 use OCP\IUserSession;
@@ -24,6 +26,7 @@ class SocialApiController extends ApiController {
 		private IConfig $config,
 		private IUserSession $userSession,
 		private SocialApiService $socialApiService,
+		private IEventDispatcher $eventDispatcher,
 	) {
 		parent::__construct(Application::APP_ID, $request);
 
@@ -44,6 +47,10 @@ class SocialApiController extends ApiController {
 			return new JSONResponse([], Http::STATUS_FORBIDDEN);
 		}
 		$this->config->setAppValue(Application::APP_ID, $key, $allow);
+		$this->eventDispatcher->dispatchTyped(Operation::ConfigUpdated->event(
+			'Contacts setting %s was set to %s',
+			['configKey' => $key, 'configValue' => $allow],
+		));
 		return new JSONResponse([], Http::STATUS_OK);
 	}
 

@@ -8,6 +8,7 @@
 namespace OCA\Contacts\Service;
 
 use OCA\Contacts\AppInfo\Application;
+use OCA\Contacts\AuditLog\Operation;
 use OCA\Contacts\ConfigLexicon;
 use OCA\Contacts\Db\FederatedInviteMapper;
 use OCA\Contacts\Exception\ContactAlreadyExistsException;
@@ -17,6 +18,7 @@ use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\AppFramework\Utility\ITimeFactory;
+use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IAppConfig;
 use OCP\IURLGenerator;
 use OCP\IUserManager;
@@ -41,6 +43,7 @@ class FederatedInvitesService {
 		private FederatedInviteMapper $federatedInviteMapper,
 		private LoggerInterface $logger,
 		private SocialApiService $socialApiService,
+		private IEventDispatcher $eventDispatcher,
 	) {
 	}
 
@@ -78,6 +81,10 @@ class FederatedInvitesService {
 			return false;
 		}
 		$this->appConfig->setValueBool(Application::APP_ID, $key, $value);
+		$this->eventDispatcher->dispatchTyped(Operation::OcmConfigUpdated->event(
+			'OCM invite setting %s was set to %s',
+			['configKey' => $key, 'configValue' => $value ? 'true' : 'false'],
+		));
 		return true;
 	}
 
@@ -241,6 +248,10 @@ class FederatedInvitesService {
 		$invitation->setRecipientUserId($userID);
 		$invitation->setAcceptedAt($updated);
 		$invitation = $this->federatedInviteMapper->update($invitation);
+		$this->eventDispatcher->dispatchTyped(Operation::FederatedInviteRemoteAccepted->event(
+			'Federated contact invite %s of user %s was accepted by %s on provider %s',
+			['inviteId' => $invitation->getId(), 'userId' => $localUser->getUID(), 'remoteUserId' => $userID, 'remoteProvider' => $recipientProvider],
+		));
 		return new JSONResponse($response, $status);
 	}
 }
