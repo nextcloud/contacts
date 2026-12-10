@@ -84,6 +84,29 @@ describe('buildChart', () => {
 		])
 	})
 
+	test('someone managing only one sub-team leads its card instead of getting their own', () => {
+		const org = people([
+			['head', null, []],
+			['sam', 'head', ['Identity']],
+			['jamie', 'sam', ['Identity']],
+			['alex', 'sam', ['Identity']],
+			['nina', 'alex', ['Login']],
+			['omar', 'alex', ['Login']],
+			['drew', 'sam', ['Identity']],
+			['pia', 'drew', ['SSO']],
+			['intern', 'drew', []],
+		])
+
+		expect(tree(buildChart(org, org.get('head')!))).toStrictEqual([
+			'head',
+			'  [Identity] sam | jamie',
+			'    [Login] alex | nina, omar',
+			'    drew',
+			'      [SSO] drew* | pia',
+			'      intern',
+		])
+	})
+
 	test('reports without a team or in the team of their manager stay direct', () => {
 		const org = people([
 			['boss', null, ['Board']],

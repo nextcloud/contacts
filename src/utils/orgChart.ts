@@ -164,8 +164,31 @@ export function buildChart(people: Map<string, ChartPerson>, head: ChartPerson):
 		}
 	}
 
-	function addColumn(team: string, manager: ChartPerson, teamMembers: ChartPerson[], parentNodeId: string): void {
-		const lead = teamMembers.find((person) => managesInTeam(person, team))
+	/**
+	 * The one team all of someone's reports are in, when it is not `team`
+	 *
+	 * @param person The person
+	 * @param team The team the person is listed in
+	 */
+	function onlySubTeam(person: ChartPerson, team: string): string | null {
+		const teams = new Set(reports(person).flatMap((report) => report.teams))
+		const [subTeam] = teams
+		return teams.size === 1 && subTeam !== team && reports(person).every((report) => report.teams.length > 0)
+			? subTeam
+			: null
+	}
+
+	/**
+	 * Add a team card below `parentNodeId`
+	 *
+	 * @param team The team
+	 * @param manager The person the members report to
+	 * @param teamMembers The members reporting to `manager`
+	 * @param parentNodeId The node to add the card below
+	 * @param managerLeads The manager leads this team and gets no card of their own
+	 */
+	function addColumn(team: string, manager: ChartPerson, teamMembers: ChartPerson[], parentNodeId: string, managerLeads = false): void {
+		const lead = managerLeads ? manager : teamMembers.find((person) => managesInTeam(person, team))
 		const others = [...new Set([
 			...teamMembers.filter((person) => person !== lead),
 			...(lead ? reports(lead).filter((report) => report.teams.includes(team)) : []),
@@ -192,7 +215,14 @@ export function buildChart(people: Map<string, ChartPerson>, head: ChartPerson):
 		})
 
 		for (const person of others.filter(hasReports)) {
-			expand(person, addPerson(person, nodeId), team)
+			// Someone who only manages one sub-team is shown as its lead, not as a card above it
+			const subTeam = onlySubTeam(person, team)
+			if (subTeam !== null && !expanded.has(person.uid)) {
+				expanded.add(person.uid)
+				addColumn(subTeam, person, reports(person), nodeId, true)
+			} else {
+				expand(person, addPerson(person, nodeId), team)
+			}
 		}
 		if (lead) {
 			expand(lead, nodeId, team, team)
