@@ -176,8 +176,31 @@ export function buildChart(people: Map<string, ChartPerson>, head: ChartPerson):
 		}
 	}
 
-	function addColumn(department: string, manager: ChartPerson, departmentMembers: ChartPerson[], parentNodeId: string): void {
-		const lead = departmentMembers.find((person) => managesInDepartment(person, department))
+	/**
+	 * The one department all of someone's reports are in, when it is not `department`
+	 *
+	 * @param person The person
+	 * @param department The department the person is listed in
+	 */
+	function onlySubDepartment(person: ChartPerson, department: string): string | null {
+		const departments = new Set(reports(person).flatMap((report) => report.departments))
+		const [subDepartment] = departments
+		return departments.size === 1 && subDepartment !== department && reports(person).every((report) => report.departments.length > 0)
+			? subDepartment
+			: null
+	}
+
+	/**
+	 * Add a department card below `parentNodeId`
+	 *
+	 * @param department The department
+	 * @param manager The person the members report to
+	 * @param departmentMembers The members reporting to `manager`
+	 * @param parentNodeId The node to add the card below
+	 * @param managerLeads The manager leads this department and gets no card of their own
+	 */
+	function addColumn(department: string, manager: ChartPerson, departmentMembers: ChartPerson[], parentNodeId: string, managerLeads = false): void {
+		const lead = managerLeads ? manager : departmentMembers.find((person) => managesInDepartment(person, department))
 		const others = [...new Set([
 			...departmentMembers.filter((person) => person !== lead),
 			...(lead ? reports(lead).filter((report) => report.departments.includes(department)) : []),
@@ -204,7 +227,14 @@ export function buildChart(people: Map<string, ChartPerson>, head: ChartPerson):
 		})
 
 		for (const person of others.filter(hasReports)) {
-			expand(person, addPerson(person, nodeId), department)
+			// Someone who only manages one sub-department is shown as its lead, not as a card above it
+			const subDepartment = onlySubDepartment(person, department)
+			if (subDepartment !== null && !expanded.has(person.uid)) {
+				expanded.add(person.uid)
+				addColumn(subDepartment, person, reports(person), nodeId, true)
+			} else {
+				expand(person, addPerson(person, nodeId), department)
+			}
 		}
 		if (lead) {
 			expand(lead, nodeId, department, department)
