@@ -37,7 +37,6 @@ OC.L10N.register(
     "_(skipped %n contact)_::_(skipped %n contacts)_" : ["(hoppade över %n kontakt)","(hoppade över %n kontakter)"],
     "Contacts" : "Kontakter",
     "A contacts app for Nextcloud" : "En kontaktapp för Nextcloud",
-    "The Nextcloud contacts app is a user interface for Nextcloud's CardDAV server. Easily sync contacts from various devices with your Nextcloud and edit them online.\n\n* 🚀 **Integration with other Nextcloud apps!** Currently Mail and Calendar – more to come.\n* 🎉 **Never forget a birthday!** You can sync birthdays and other recurring events with your Nextcloud Calendar.\n* 👥 **Sharing of Adressbooks!** You want to share your contacts with your friends or coworkers? No problem!\n* 🙈 **We’re not reinventing the wheel!** Based on the great and open SabreDAV library." : "Nextclouds kontaktapp är ett användargränssnitt för Nextclouds CardDAV-server. Synkronisera enkelt kontakter från olika enheter med Nextcloud och redigera dem online.\n\n* 🚀 **Integration med andra Nextcloud-appar!** För närvarande E-post och Kalender – fler är på gång.\n* 🎉 **Glöm aldrig en födelsedag!** Du kan synkronisera födelsedagar och andra återkommande händelser med Nextcloud Kalender.\n* 👥 **Dela adressböcker!** Vill du dela dina kontakter med vänner eller kollegor? Inga problem!\n* 🙈 **Vi uppfinner inte hjulet på nytt!** Appen bygger på det utmärkta öppna biblioteket SabreDAV.",
     "Copy to full name" : "Kopiera till fullständigt namn",
     "Omit year" : "Utelämna år",
     "Could not save the setting" : "Det gick inte att spara inställningen",
@@ -531,6 +530,7 @@ OC.L10N.register(
     "Import failed" : "Importen misslyckades",
     "Value copied to the clipboard" : "Värdet har kopierats till urklipp",
     "Could not copy value to the clipboard." : "Det gick inte att kopiera värdet till urklipp.",
+    "The Nextcloud contacts app is a user interface for Nextcloud's CardDAV server. Easily sync contacts from various devices with your Nextcloud and edit them online.\n\n* 🚀 **Integration with other Nextcloud apps!** Currently Mail and Calendar – more to come.\n* 🎉 **Never forget a birthday!** You can sync birthdays and other recurring events with your Nextcloud Calendar.\n* 👥 **Sharing of Adressbooks!** You want to share your contacts with your friends or coworkers? No problem!\n* 🙈 **We’re not reinventing the wheel!** Based on the great and open SabreDAV library." : "Nextclouds kontaktapp är ett användargränssnitt för Nextclouds CardDAV-server. Synkronisera enkelt kontakter från olika enheter med Nextcloud och redigera dem online.\n\n* 🚀 **Integration med andra Nextcloud-appar!** För närvarande E-post och Kalender – fler är på gång.\n* 🎉 **Glöm aldrig en födelsedag!** Du kan synkronisera födelsedagar och andra återkommande händelser med Nextcloud Kalender.\n* 👥 **Dela adressböcker!** Vill du dela dina kontakter med vänner eller kollegor? Inga problem!\n* 🙈 **Vi uppfinner inte hjulet på nytt!** Appen bygger på det utmärkta öppna biblioteket SabreDAV.",
     "New team name" : "Nytt namn på team"
 },
 "nplurals=2; plural=(n != 1);");

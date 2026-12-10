@@ -35,7 +35,6 @@
     "_(skipped %n contact)_::_(skipped %n contacts)_" : ["(%n kontakt jäi vahele)","(%n kontakti jäi vahele)"],
     "Contacts" : "Kontaktid",
     "A contacts app for Nextcloud" : "Kontaktide rakendus Nextcloudi jaoks",
-    "The Nextcloud contacts app is a user interface for Nextcloud's CardDAV server. Easily sync contacts from various devices with your Nextcloud and edit them online.\n\n* 🚀 **Integration with other Nextcloud apps!** Currently Mail and Calendar – more to come.\n* 🎉 **Never forget a birthday!** You can sync birthdays and other recurring events with your Nextcloud Calendar.\n* 👥 **Sharing of Adressbooks!** You want to share your contacts with your friends or coworkers? No problem!\n* 🙈 **We’re not reinventing the wheel!** Based on the great and open SabreDAV library." : "Nextcloudi kontaktirakendus on Nextcloudi CardDAV-i serveri kasutajaliides. Sünkrooni kontakte mugavalt oma Nextcloudi serveriga ja halda neid veebiliideses.\n\n* 🚀 **Lõiming muude Nextcloudi rakendustega!** Hetkel E-post ja Kalender, aga täiendavaid rakendusi lisandub õige pea.\n* 🎉 **Ära enam unusta ühtegi sünnipäeva!** Sa saad sünkroonida sünnipäevi ja muid korduvaid sündmusi oma Nextcloudi Kalendriga.\n* 👥 **Aadressiraamatute jagamine!** Sa tahad omi kontakte jagada sõprade ja kolleegidega? Pole probleemi!\n* 🙈 **Me ei hakanud ratast leiutama!** Aluseks on suurepärane avatud lähtekoodil põhinev SabreDAV-i teek.",
     "Copy to full name" : "Kopeeri täisnimi",
     "Omit year" : "Jäta aasta vahele",
     "Could not save the setting" : "Seadistuse salvestamine ei õnnestunud",
@@ -536,6 +535,7 @@
     "Import failed" : "Importimine ei õnnestunud",
     "Value copied to the clipboard" : "Väärtus on kopeeritud lõikelauale.",
     "Could not copy value to the clipboard." : "Väärtuse kopeerimine lõikelauale ei õnnestunud.",
+    "The Nextcloud contacts app is a user interface for Nextcloud's CardDAV server. Easily sync contacts from various devices with your Nextcloud and edit them online.\n\n* 🚀 **Integration with other Nextcloud apps!** Currently Mail and Calendar – more to come.\n* 🎉 **Never forget a birthday!** You can sync birthdays and other recurring events with your Nextcloud Calendar.\n* 👥 **Sharing of Adressbooks!** You want to share your contacts with your friends or coworkers? No problem!\n* 🙈 **We’re not reinventing the wheel!** Based on the great and open SabreDAV library." : "Nextcloudi kontaktirakendus on Nextcloudi CardDAV-i serveri kasutajaliides. Sünkrooni kontakte mugavalt oma Nextcloudi serveriga ja halda neid veebiliideses.\n\n* 🚀 **Lõiming muude Nextcloudi rakendustega!** Hetkel E-post ja Kalender, aga täiendavaid rakendusi lisandub õige pea.\n* 🎉 **Ära enam unusta ühtegi sünnipäeva!** Sa saad sünkroonida sünnipäevi ja muid korduvaid sündmusi oma Nextcloudi Kalendriga.\n* 👥 **Aadressiraamatute jagamine!** Sa tahad omi kontakte jagada sõprade ja kolleegidega? Pole probleemi!\n* 🙈 **Me ei hakanud ratast leiutama!** Aluseks on suurepärane avatud lähtekoodil põhinev SabreDAV-i teek.",
     "New team name" : "Tiimi uus nimi"
 },"pluralForm" :"nplurals=2; plural=(n != 1);"
 }
