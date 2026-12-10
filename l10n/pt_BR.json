@@ -35,7 +35,6 @@
     "_(skipped %n contact)_::_(skipped %n contacts)_" : ["(%n contato ignorado)","(%n de contatos ignorados)","(%n contatos ignorados)"],
     "Contacts" : "Contatos",
     "A contacts app for Nextcloud" : "Um aplicativo de contatos para Nextcloud",
-    "The Nextcloud contacts app is a user interface for Nextcloud's CardDAV server. Easily sync contacts from various devices with your Nextcloud and edit them online.\n\n* 🚀 **Integration with other Nextcloud apps!** Currently Mail and Calendar – more to come.\n* 🎉 **Never forget a birthday!** You can sync birthdays and other recurring events with your Nextcloud Calendar.\n* 👥 **Sharing of Adressbooks!** You want to share your contacts with your friends or coworkers? No problem!\n* 🙈 **We’re not reinventing the wheel!** Based on the great and open SabreDAV library." : "O aplicativo Nextcloud Contatos é uma interface de usuário para o servidor CardDAV do Nextcloud. Sincronize facilmente os contatos em vários dispositivos e edite-os on-line.\n\n* 🚀 **Integração com outros aplicativos Nextcloud!** Atualmente, E-mail e Calendário – mais por vir.\n* 🎉 **Nunca esqueça um aniversário!** Você pode sincronizar aniversários e outros eventos recorrentes com o seu Calendário do Nextcloud.\n* 👥 **Compartilhamento de Catálogo de Endereços!** Você quer compartilhar seus contatos com seus amigos ou colegas de trabalho? Tranquilo!\n* 🙈 **Não estamos reinventando a roda!** Com base na grande e aberta biblioteca SabreDAV.",
     "Copy to full name" : "Copiar para o nome completo",
     "Omit year" : "Omitir ano",
     "Could not save the setting" : "Não foi possível salvar a configuração",
@@ -329,6 +328,7 @@
     "Accepting will add the inviter to your contacts list and in return, your contact info will be sent to the inviter. From there on you can start sharing data with each other." : "Ao aceitar, o convidante será adicionado à sua lista de contatos e, em troca, suas informações de contato serão enviadas a ele. A partir daí, vocês poderão começar a compartilhar dados entre si.",
     "Invite link or code (required)" : "Link ou código de convite (obrigatório)",
     "Paste the invite link, or an invite code (token@provider), you received from the other person." : "Cole o link de convite ou um código de convite (token@provedor) que você recebeu da outra pessoa.",
+    "The contact info fields that will be exchanged: federated cloud id, email, name" : "Os campos de informações de contato que serão trocados: ID de nuvem federada, e-mail, nome",
     "Accept" : "Aceitar",
     "Please enter an email address." : "Por favor, insira um endereço de e-mail.",
     "The recipient will receive an email with the invite link. Their email address will be saved on the invite so you can resend later." : "O destinatário receberá um e-mail com o link de convite. O endereço de e-mail dele será salvo no convite para que você possa reenviá-lo mais tarde.",
@@ -535,8 +535,7 @@
     "Import failed" : "A importação falhou",
     "Value copied to the clipboard" : "Valor copiado para a área de transferência",
     "Could not copy value to the clipboard." : "Não foi possível copiar o valor para a área de transferência.",
-    "New team name" : "Nome da nova equipe",
-    "%1$s invites you to exchange cloud accounts and contact information." : "%1$s convida você a trocar contas na nuvem e informações de contato.",
-    "To accept this invite, use the url below to sign in with your cloud provider:" : "Para aceitar este convite, use o URL abaixo para fazer login com seu provedor de nuvem:"
+    "The Nextcloud contacts app is a user interface for Nextcloud's CardDAV server. Easily sync contacts from various devices with your Nextcloud and edit them online.\n\n* 🚀 **Integration with other Nextcloud apps!** Currently Mail and Calendar – more to come.\n* 🎉 **Never forget a birthday!** You can sync birthdays and other recurring events with your Nextcloud Calendar.\n* 👥 **Sharing of Adressbooks!** You want to share your contacts with your friends or coworkers? No problem!\n* 🙈 **We’re not reinventing the wheel!** Based on the great and open SabreDAV library." : "O aplicativo Nextcloud Contatos é uma interface de usuário para o servidor CardDAV do Nextcloud. Sincronize facilmente os contatos em vários dispositivos e edite-os on-line.\n\n* 🚀 **Integração com outros aplicativos Nextcloud!** Atualmente, E-mail e Calendário – mais por vir.\n* 🎉 **Nunca esqueça um aniversário!** Você pode sincronizar aniversários e outros eventos recorrentes com o seu Calendário do Nextcloud.\n* 👥 **Compartilhamento de Catálogo de Endereços!** Você quer compartilhar seus contatos com seus amigos ou colegas de trabalho? Tranquilo!\n* 🙈 **Não estamos reinventando a roda!** Com base na grande e aberta biblioteca SabreDAV.",
+    "New team name" : "Nome da nova equipe"
 },"pluralForm" :"nplurals=3; plural=(n == 0 || n == 1) ? 0 : n != 0 && n % 1000000 == 0 ? 1 : 2;"
 }

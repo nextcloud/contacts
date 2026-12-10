@@ -37,7 +37,6 @@ OC.L10N.register(
     "_(skipped %n contact)_::_(skipped %n contacts)_" : ["(a fost omis %n contact)","(au fost omise %n contacte)","(au fost omise %n de contacte)"],
     "Contacts" : "Contacte",
     "A contacts app for Nextcloud" : "O aplicație de contacte pentru Nextcloud",
-    "The Nextcloud contacts app is a user interface for Nextcloud's CardDAV server. Easily sync contacts from various devices with your Nextcloud and edit them online.\n\n* 🚀 **Integration with other Nextcloud apps!** Currently Mail and Calendar – more to come.\n* 🎉 **Never forget a birthday!** You can sync birthdays and other recurring events with your Nextcloud Calendar.\n* 👥 **Sharing of Adressbooks!** You want to share your contacts with your friends or coworkers? No problem!\n* 🙈 **We’re not reinventing the wheel!** Based on the great and open SabreDAV library." : "Aplicația Contacte din Nextcloud este o interfață pentru serverul CardDAV al Nextcloud. Sincronizează cu ușurință contactele de pe diverse dispozitive cu Nextcloud și editează-le online.\n\n* 🚀 **Integrare cu alte aplicații Nextcloud!** Momentan Mail și Calendar – urmează și altele.\n* 🎉 **Nu mai uita nicio zi de naștere!** Poți sincroniza zilele de naștere și alte evenimente recurente cu Calendarul Nextcloud.\n* 👥 **Partajarea agendelor!** Vrei să-ți partajezi contactele cu prietenii sau colegii? Nicio problemă!\n* 🙈 **Nu reinventăm roata!** Bazată pe excelenta bibliotecă open source SabreDAV.",
     "Copy to full name" : "Copiază în numele complet",
     "Omit year" : "Omite anul",
     "Could not save the setting" : "Setarea nu a putut fi salvată",
@@ -530,8 +529,7 @@ OC.L10N.register(
     "Import failed" : "Importul a eșuat",
     "Value copied to the clipboard" : "Valoarea a fost copiată în clipboard",
     "Could not copy value to the clipboard." : "Valoarea nu a putut fi copiată în clipboard.",
-    "New team name" : "Numele noii echipe",
-    "%1$s invites you to exchange cloud accounts and contact information." : "%1$s te invită să faceți schimb de conturi cloud și informații de contact.",
-    "To accept this invite, use the url below to sign in with your cloud provider:" : "Pentru a accepta această invitație, folosește URL-ul de mai jos pentru a te autentifica la furnizorul tău de cloud:"
+    "The Nextcloud contacts app is a user interface for Nextcloud's CardDAV server. Easily sync contacts from various devices with your Nextcloud and edit them online.\n\n* 🚀 **Integration with other Nextcloud apps!** Currently Mail and Calendar – more to come.\n* 🎉 **Never forget a birthday!** You can sync birthdays and other recurring events with your Nextcloud Calendar.\n* 👥 **Sharing of Adressbooks!** You want to share your contacts with your friends or coworkers? No problem!\n* 🙈 **We’re not reinventing the wheel!** Based on the great and open SabreDAV library." : "Aplicația Contacte din Nextcloud este o interfață pentru serverul CardDAV al Nextcloud. Sincronizează cu ușurință contactele de pe diverse dispozitive cu Nextcloud și editează-le online.\n\n* 🚀 **Integrare cu alte aplicații Nextcloud!** Momentan Mail și Calendar – urmează și altele.\n* 🎉 **Nu mai uita nicio zi de naștere!** Poți sincroniza zilele de naștere și alte evenimente recurente cu Calendarul Nextcloud.\n* 👥 **Partajarea agendelor!** Vrei să-ți partajezi contactele cu prietenii sau colegii? Nicio problemă!\n* 🙈 **Nu reinventăm roata!** Bazată pe excelenta bibliotecă open source SabreDAV.",
+    "New team name" : "Numele noii echipe"
 },
 "nplurals=3; plural=(n==1?0:(((n%100>19)||((n%100==0)&&(n!=0)))?2:1));");

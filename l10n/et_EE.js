@@ -37,7 +37,6 @@ OC.L10N.register(
     "_(skipped %n contact)_::_(skipped %n contacts)_" : ["(%n kontakt jäi vahele)","(%n kontakti jäi vahele)"],
     "Contacts" : "Kontaktid",
     "A contacts app for Nextcloud" : "Kontaktide rakendus Nextcloudi jaoks",
-    "The Nextcloud contacts app is a user interface for Nextcloud's CardDAV server. Easily sync contacts from various devices with your Nextcloud and edit them online.\n\n* 🚀 **Integration with other Nextcloud apps!** Currently Mail and Calendar – more to come.\n* 🎉 **Never forget a birthday!** You can sync birthdays and other recurring events with your Nextcloud Calendar.\n* 👥 **Sharing of Adressbooks!** You want to share your contacts with your friends or coworkers? No problem!\n* 🙈 **We’re not reinventing the wheel!** Based on the great and open SabreDAV library." : "Nextcloudi kontaktirakendus on Nextcloudi CardDAV-i serveri kasutajaliides. Sünkrooni kontakte mugavalt oma Nextcloudi serveriga ja halda neid veebiliideses.\n\n* 🚀 **Lõiming muude Nextcloudi rakendustega!** Hetkel E-post ja Kalender, aga täiendavaid rakendusi lisandub õige pea.\n* 🎉 **Ära enam unusta ühtegi sünnipäeva!** Sa saad sünkroonida sünnipäevi ja muid korduvaid sündmusi oma Nextcloudi Kalendriga.\n* 👥 **Aadressiraamatute jagamine!** Sa tahad omi kontakte jagada sõprade ja kolleegidega? Pole probleemi!\n* 🙈 **Me ei hakanud ratast leiutama!** Aluseks on suurepärane avatud lähtekoodil põhinev SabreDAV-i teek.",
     "Copy to full name" : "Kopeeri täisnimi",
     "Omit year" : "Jäta aasta vahele",
     "Could not save the setting" : "Seadistuse salvestamine ei õnnestunud",
@@ -331,6 +330,7 @@ OC.L10N.register(
     "Accepting will add the inviter to your contacts list and in return, your contact info will be sent to the inviter. From there on you can start sharing data with each other." : "Kui sa kutse vastu võtad, lisatakse kutsuja sinu kontaktide loendisse ja vastupidi saadetakse sinu kontaktandmed kutsujale. Sellest hetkest alates saate omavahel andmeid jagama hakata.",
     "Invite link or code (required)" : "Kutse link või kood (nõutav)",
     "Paste the invite link, or an invite code (token@provider), you received from the other person." : "Aseta kutse link või kutse kood (vormingus tunnusluba@teenusepakkuja), mille said teiselt osapoolelt.",
+    "The contact info fields that will be exchanged: federated cloud id, email, name" : "Muude serveritega vahetatavad kontaktikirje väljad on: tunnus liitpilves, e-posti aadress ja nimi",
     "Accept" : "Nõustu",
     "Please enter an email address." : "Palun sisesta e-posti aadress",
     "The recipient will receive an email with the invite link. Their email address will be saved on the invite so you can resend later." : "Saaja saab e-kirja kutse lingiga. Tema e-posti aadress salvestub kutses ja seega võid seda hiljem uuesti saata.",
@@ -537,8 +537,7 @@ OC.L10N.register(
     "Import failed" : "Importimine ei õnnestunud",
     "Value copied to the clipboard" : "Väärtus on kopeeritud lõikelauale.",
     "Could not copy value to the clipboard." : "Väärtuse kopeerimine lõikelauale ei õnnestunud.",
-    "New team name" : "Tiimi uus nimi",
-    "%1$s invites you to exchange cloud accounts and contact information." : "%1$s on saatnud sulle kutse millega soovib vahetada kontakteavet liitpilves.",
-    "To accept this invite, use the url below to sign in with your cloud provider:" : "Kutsega nõustumiseks klõpsa järgnevat linki ja logi sisse oma teenusepakkuja kasutajakontoga:"
+    "The Nextcloud contacts app is a user interface for Nextcloud's CardDAV server. Easily sync contacts from various devices with your Nextcloud and edit them online.\n\n* 🚀 **Integration with other Nextcloud apps!** Currently Mail and Calendar – more to come.\n* 🎉 **Never forget a birthday!** You can sync birthdays and other recurring events with your Nextcloud Calendar.\n* 👥 **Sharing of Adressbooks!** You want to share your contacts with your friends or coworkers? No problem!\n* 🙈 **We’re not reinventing the wheel!** Based on the great and open SabreDAV library." : "Nextcloudi kontaktirakendus on Nextcloudi CardDAV-i serveri kasutajaliides. Sünkrooni kontakte mugavalt oma Nextcloudi serveriga ja halda neid veebiliideses.\n\n* 🚀 **Lõiming muude Nextcloudi rakendustega!** Hetkel E-post ja Kalender, aga täiendavaid rakendusi lisandub õige pea.\n* 🎉 **Ära enam unusta ühtegi sünnipäeva!** Sa saad sünkroonida sünnipäevi ja muid korduvaid sündmusi oma Nextcloudi Kalendriga.\n* 👥 **Aadressiraamatute jagamine!** Sa tahad omi kontakte jagada sõprade ja kolleegidega? Pole probleemi!\n* 🙈 **Me ei hakanud ratast leiutama!** Aluseks on suurepärane avatud lähtekoodil põhinev SabreDAV-i teek.",
+    "New team name" : "Tiimi uus nimi"
 },
 "nplurals=2; plural=(n != 1);");

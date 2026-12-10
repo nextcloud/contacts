@@ -7,7 +7,6 @@ OC.L10N.register(
     "Copy" : "Kopier",
     "Contacts" : "Kontakter",
     "A contacts app for Nextcloud" : "En kontaktapp for Nextcloud",
-    "The Nextcloud contacts app is a user interface for Nextcloud's CardDAV server. Easily sync contacts from various devices with your Nextcloud and edit them online.\n\n* 🚀 **Integration with other Nextcloud apps!** Currently Mail and Calendar – more to come.\n* 🎉 **Never forget a birthday!** You can sync birthdays and other recurring events with your Nextcloud Calendar.\n* 👥 **Sharing of Adressbooks!** You want to share your contacts with your friends or coworkers? No problem!\n* 🙈 **We’re not reinventing the wheel!** Based on the great and open SabreDAV library." : "Nextcloud-kontaktappen er et brukergrensesnitt for Nextclouds CardDAV-server. Synkroniser enkelt kontakter fra forskjellige enheter med Nextcloud og rediger dem på nett.\n\n* 🚀 **Integrasjon med andre Nextcloud-apper!** Foreløpig E-post og Kalender - mer kommer.\n* 🎉 **Aldri glem en bursdag!** Du kan synkronisere bursdager og andre tilbakevendende hendelser med Nextcloud-kalenderen din.\n* 👥 **Deling av adressebøker!** Vil du dele kontaktene dine med venner eller kolleger? Ingen problem!\n* 🙈 **Vi finner ikke opp hjulet på nytt!** Basert på det store og åpne SabreDAV-biblioteket.",
     "Copy to full name" : "Kopier til fullt navn",
     "Omit year" : "Utelat år",
     "Allow updating avatars from social media" : "Tillat oppdatering av avatarer fra sosiale medier",
@@ -289,6 +288,7 @@ OC.L10N.register(
     "Unable to create team {circleName}" : "Ikke i stand til å opprette lag {circleName}",
     "Unable to delete team {circleId}" : "Ikke i stand til å slette lag {circleId}",
     "Unable to delete contact" : "Ikke i stand til å slette kontakt",
+    "The Nextcloud contacts app is a user interface for Nextcloud's CardDAV server. Easily sync contacts from various devices with your Nextcloud and edit them online.\n\n* 🚀 **Integration with other Nextcloud apps!** Currently Mail and Calendar – more to come.\n* 🎉 **Never forget a birthday!** You can sync birthdays and other recurring events with your Nextcloud Calendar.\n* 👥 **Sharing of Adressbooks!** You want to share your contacts with your friends or coworkers? No problem!\n* 🙈 **We’re not reinventing the wheel!** Based on the great and open SabreDAV library." : "Nextcloud-kontaktappen er et brukergrensesnitt for Nextclouds CardDAV-server. Synkroniser enkelt kontakter fra forskjellige enheter med Nextcloud og rediger dem på nett.\n\n* 🚀 **Integrasjon med andre Nextcloud-apper!** Foreløpig E-post og Kalender - mer kommer.\n* 🎉 **Aldri glem en bursdag!** Du kan synkronisere bursdager og andre tilbakevendende hendelser med Nextcloud-kalenderen din.\n* 👥 **Deling av adressebøker!** Vil du dele kontaktene dine med venner eller kolleger? Ingen problem!\n* 🙈 **Vi finner ikke opp hjulet på nytt!** Basert på det store og åpne SabreDAV-biblioteket.",
     "New team name" : "Nytt lagnavn"
 },
 "nplurals=2; plural=(n != 1);");

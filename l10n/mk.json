@@ -14,7 +14,6 @@
     "_(skipped %n contact)_::_(skipped %n contacts)_" : ["(прескокнат %n контакт)","(прескокнати %n контакти)"],
     "Contacts" : "Контакти",
     "A contacts app for Nextcloud" : "Апликација за контакти за Nextcloud",
-    "The Nextcloud contacts app is a user interface for Nextcloud's CardDAV server. Easily sync contacts from various devices with your Nextcloud and edit them online.\n\n* 🚀 **Integration with other Nextcloud apps!** Currently Mail and Calendar – more to come.\n* 🎉 **Never forget a birthday!** You can sync birthdays and other recurring events with your Nextcloud Calendar.\n* 👥 **Sharing of Adressbooks!** You want to share your contacts with your friends or coworkers? No problem!\n* 🙈 **We’re not reinventing the wheel!** Based on the great and open SabreDAV library." : "Апликацијата Контакти за Nextcloud е кориснички интерфејс за  „CardDAV“ на Nextcloud сервер. Лесно синхронизирајте контакти од разни уреди со вашиот Nextcloud и изменете ги на Интернет.\n\n* 🚀 ** Интеграција со други апликации Nextcloud! ** Моментално со Е-пошта и календар.\n* 🎉 ** Никогаш не заборавајте роденден! ** Може да ги синхронизирате родендените и другите настани од вашиот Календар.\n* 👥 ** Споделување на адресари! ** Дали сакате да ги споделите вашите контакти со вашите пријатели или соработници? Нема проблем!\n* 🙈 ** Ние не го реинвестираме тркалото! ** Врз основа на одличната и отворена библиотека SabreDAV .",
     "Copy to full name" : "Копирај во Име и презиме",
     "Omit year" : "Изостави година",
     "Allow updating avatars from social media" : "Дозволи ажурирање на аватарите од социјалните мрежи",
@@ -44,6 +43,9 @@
     "General" : "Општо",
     "Update avatars from social media" : "Ажурирај ги аватарите од социјалните мрежи",
     "Refreshed once per week" : "Освежи еднаш неделно",
+    "CardDAV" : "CardDAV",
+    "Access Nextcloud contacts from other apps and devices" : "Пристапете до Nextcloud контактите од други апликации и уреди",
+    "CardDAV URL" : "CardDAV URL",
     "Address books" : "Адресари",
     "Rename" : "Преименувај",
     "Export" : "Извези",
@@ -214,6 +216,7 @@
     "Search for people to add" : "Барај луѓе за да додадеш",
     "No results" : "Нема резултати",
     "Add {type}" : "Додади {type}",
+    "New team name (min. 3 characters)" : "Ново име на тимот (мин. 3 карактери)",
     "Personal team" : "Личен тим",
     "This team will only be visible to you. Other members will not be able to see or use it." : "Овој тим ќе биде единствено видлив за вас. Другите членови нема да може да се гледаат помеѓу себе.",
     "Local team" : "Локален тим",
@@ -240,6 +243,7 @@
     "Add to {team}" : "Add to {team}",
     "Invite members to {team}" : "Покани членови во {team}",
     "Pending" : "Чекање",
+    "The contact info fields that will be exchanged: federated cloud id, email, name" : "Полињата со податоци за контакт што ќе се разменуваат: идентификатор за федеративен облак, е-пошта, име",
     "Accept" : "Прифати",
     "Send" : "Испрати",
     "Select chart …" : "Избери график …",
@@ -366,6 +370,7 @@
     "Unable to create team {circleName}" : "Неможе да се креира тим {circleName}",
     "Unable to delete team {circleId}" : "Неможе да се избрише тимот {circleId}",
     "Unable to delete contact" : "Неможе да се избрише контакт",
+    "The Nextcloud contacts app is a user interface for Nextcloud's CardDAV server. Easily sync contacts from various devices with your Nextcloud and edit them online.\n\n* 🚀 **Integration with other Nextcloud apps!** Currently Mail and Calendar – more to come.\n* 🎉 **Never forget a birthday!** You can sync birthdays and other recurring events with your Nextcloud Calendar.\n* 👥 **Sharing of Adressbooks!** You want to share your contacts with your friends or coworkers? No problem!\n* 🙈 **We’re not reinventing the wheel!** Based on the great and open SabreDAV library." : "Апликацијата Контакти за Nextcloud е кориснички интерфејс за  „CardDAV“ на Nextcloud сервер. Лесно синхронизирајте контакти од разни уреди со вашиот Nextcloud и изменете ги на Интернет.\n\n* 🚀 ** Интеграција со други апликации Nextcloud! ** Моментално со Е-пошта и календар.\n* 🎉 ** Никогаш не заборавајте роденден! ** Може да ги синхронизирате родендените и другите настани од вашиот Календар.\n* 👥 ** Споделување на адресари! ** Дали сакате да ги споделите вашите контакти со вашите пријатели или соработници? Нема проблем!\n* 🙈 ** Ние не го реинвестираме тркалото! ** Врз основа на одличната и отворена библиотека SabreDAV .",
     "New team name" : "Ново име на тимот"
 },"pluralForm" :"nplurals=2; plural=(n % 10 == 1 && n % 100 != 11) ? 0 : 1;"
 }

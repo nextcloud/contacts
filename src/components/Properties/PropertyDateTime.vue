@@ -122,7 +122,9 @@ export default {
 		// make sure the property is valid
 		vcardTimeLocalValue() {
 			if (typeof this.localValue === 'string') {
-				return new ICAL.VCardTime.fromDateAndOrTimeString(this.localValue, this.propType)
+				const valueType = ICAL.design.vcard.value[this.propType]
+				const value = valueType?.fromICAL ? valueType.fromICAL(this.localValue) : this.localValue
+				return ICAL.VCardTime.fromDateAndOrTimeString(value, this.propType)
 			}
 			return this.localValue
 		},

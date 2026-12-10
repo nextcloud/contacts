@@ -37,7 +37,6 @@ OC.L10N.register(
     "_(skipped %n contact)_::_(skipped %n contacts)_" : ["(пропущен %n контакт)","(пропущено %n контакта)","(пропущено %n контактов)","(пропущено %n контакта)"],
     "Contacts" : "Контакты",
     "A contacts app for Nextcloud" : "Контакты для Nextcloud",
-    "The Nextcloud contacts app is a user interface for Nextcloud's CardDAV server. Easily sync contacts from various devices with your Nextcloud and edit them online.\n\n* 🚀 **Integration with other Nextcloud apps!** Currently Mail and Calendar – more to come.\n* 🎉 **Never forget a birthday!** You can sync birthdays and other recurring events with your Nextcloud Calendar.\n* 👥 **Sharing of Adressbooks!** You want to share your contacts with your friends or coworkers? No problem!\n* 🙈 **We’re not reinventing the wheel!** Based on the great and open SabreDAV library." : "Приложение «Контакты» — интерфейс к серверу CardDAV в Nextcloud. Синхронизируйте контакты между устройствами через Nextcloud и редактируйте их в браузере.\n\n* 🚀 **Интеграция с другими приложениями Nextcloud!** Сейчас это «Почта» и «Календарь», дальше — больше.\n* 🎉 **Не забывайте о днях рождения!** Дни рождения и другие повторяющиеся события синхронизируются с календарём Nextcloud.\n* 👥 **Общий доступ к адресным книгам!** Хотите поделиться контактами с друзьями или коллегами? Нет проблем!\n* 🙈 **Мы не изобретаем велосипед!** Приложение основано на отличной открытой библиотеке SabreDAV.",
     "Copy to full name" : "Скопировать в полное имя",
     "Omit year" : "Пропустить год",
     "Could not save the setting" : "Не удалось сохранить параметр",
@@ -538,8 +537,7 @@ OC.L10N.register(
     "Import failed" : "Не удалось импортировать",
     "Value copied to the clipboard" : "Значение скопировано в буфер обмена.",
     "Could not copy value to the clipboard." : "Не удалось скопировать значение в буфер обмена.",
-    "New team name" : "Название новой команды",
-    "%1$s invites you to exchange cloud accounts and contact information." : "%1$s приглашает вас обменяться облачными учётными записями и контактными данными.",
-    "To accept this invite, use the url below to sign in with your cloud provider:" : "Чтобы принять приглашение, откройте адрес ниже и войдите в своё облако:"
+    "The Nextcloud contacts app is a user interface for Nextcloud's CardDAV server. Easily sync contacts from various devices with your Nextcloud and edit them online.\n\n* 🚀 **Integration with other Nextcloud apps!** Currently Mail and Calendar – more to come.\n* 🎉 **Never forget a birthday!** You can sync birthdays and other recurring events with your Nextcloud Calendar.\n* 👥 **Sharing of Adressbooks!** You want to share your contacts with your friends or coworkers? No problem!\n* 🙈 **We’re not reinventing the wheel!** Based on the great and open SabreDAV library." : "Приложение «Контакты» — интерфейс к серверу CardDAV в Nextcloud. Синхронизируйте контакты между устройствами через Nextcloud и редактируйте их в браузере.\n\n* 🚀 **Интеграция с другими приложениями Nextcloud!** Сейчас это «Почта» и «Календарь», дальше — больше.\n* 🎉 **Не забывайте о днях рождения!** Дни рождения и другие повторяющиеся события синхронизируются с календарём Nextcloud.\n* 👥 **Общий доступ к адресным книгам!** Хотите поделиться контактами с друзьями или коллегами? Нет проблем!\n* 🙈 **Мы не изобретаем велосипед!** Приложение основано на отличной открытой библиотеке SabreDAV.",
+    "New team name" : "Название новой команды"
 },
 "nplurals=4; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<12 || n%100>14) ? 1 : n%10==0 || (n%10>=5 && n%10<=9) || (n%100>=11 && n%100<=14)? 2 : 3);");
