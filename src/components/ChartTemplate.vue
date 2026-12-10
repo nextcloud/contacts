@@ -128,7 +128,7 @@ function avatarUrl(person: ChartMember | ChartNode) {
 	}
 
 	&__name {
-		font-weight: bold;
+		font-weight: var(--font-weight-element, 500);
 	}
 
 	&__sub {
@@ -166,7 +166,7 @@ function avatarUrl(person: ChartMember | ChartNode) {
 	&__name {
 		flex: 1;
 		overflow: hidden;
-		font-weight: bold;
+		font-weight: var(--font-weight-heading, 600);
 		text-overflow: ellipsis;
 		white-space: nowrap;
 	}
@@ -200,7 +200,7 @@ function avatarUrl(person: ChartMember | ChartNode) {
 		border-radius: var(--border-radius-small, 4px);
 		background-color: var(--color-background-dark);
 		font-size: 12px;
-		font-weight: 500;
+		font-weight: var(--font-weight-element, 500);
 		line-height: 20px;
 	}
 }
