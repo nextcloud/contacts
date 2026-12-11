@@ -294,7 +294,7 @@ export default {
 					if (this.property.isStructuredValue) {
 						const structured = this.property.getValues()[0]
 						if (this.propName === 'n' && Array.isArray(structured)) {
-							return structured.map((part) => (Array.isArray(part) ? part.join(' ') : part))
+							return structured.map((part) => (Array.isArray(part) ? part.join(', ') : part))
 						}
 						return structured
 					}
@@ -318,11 +318,10 @@ export default {
 					// differences between values types :x;x;x;x;x and x,x,x,x,x
 					if (this.property.isStructuredValue) {
 						if (this.propName === 'n' && Array.isArray(data)) {
-							const current = this.property.getValues()[0]
-							const next = data.map((part, index) => {
-								const orig = Array.isArray(current) ? current[index] : undefined
-								if (Array.isArray(orig) && part === orig.join(' ')) {
-									return orig
+							const next = data.map((part) => {
+								if (typeof part === 'string' && part.includes(',')) {
+									const parts = part.split(',').map((item) => item.trim()).filter(Boolean)
+									return parts.length > 1 ? parts : (parts[0] ?? '')
 								}
 								return part
 							})
