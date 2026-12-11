@@ -210,6 +210,7 @@ OC.L10N.register(
     "Pending" : "Zain",
     "Accept" : "Onartu",
     "Created" : "Sortuta",
+    "Type to search" : "Idatzi bilatzeko",
     "Chart" : "Diagrama",
     "Select type" : "Hautatu mota",
     "Add contact in group" : "Gehitu kontaktua taldera",
