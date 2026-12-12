@@ -291,9 +291,14 @@ export default {
 			get() {
 				if (this.property.isMultiValue) {
 					// differences between values types :x;x;x;x;x and x,x,x,x,x
-					return this.property.isStructuredValue
-						? this.property.getValues()[0]
-						: this.property.getValues()
+					if (this.property.isStructuredValue) {
+						const structured = this.property.getValues()[0]
+						if (this.propName === 'n' && Array.isArray(structured)) {
+							return structured.map((part) => (Array.isArray(part) ? part.join(', ') : part))
+						}
+						return structured
+					}
+					return this.property.getValues()
 				}
 				if (this.propName === 'x-managersname') {
 					if (this.property.getParameter('uid')) {
@@ -312,7 +317,18 @@ export default {
 				if (this.property.isMultiValue) {
 					// differences between values types :x;x;x;x;x and x,x,x,x,x
 					if (this.property.isStructuredValue) {
-						this.property.setValues([data])
+						if (this.propName === 'n' && Array.isArray(data)) {
+							const next = data.map((part) => {
+								if (typeof part === 'string' && part.includes(',')) {
+									const parts = part.split(',').map((item) => item.trim()).filter(Boolean)
+									return parts.length > 1 ? parts : (parts[0] ?? '')
+								}
+								return part
+							})
+							this.property.setValues([next])
+						} else {
+							this.property.setValues([data])
+						}
 					} else {
 						this.property.setValues(data)
 					}
