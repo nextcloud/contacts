@@ -69,6 +69,26 @@ function addPronounsProperty() {
 }
 
 /**
+ * Register RFC 6474 DEATHDATE and recognize both extended dates in older vCards.
+ *
+ * @return {boolean} Whether the design sets changed.
+ */
+function addExtendedDateProperties() {
+	const { vcard, vcard3 } = ICAL.design
+	const type = 'date-and-or-time'
+	if (vcard.property.deathdate && vcard3.property.anniversary
+		&& vcard3.property.deathdate && vcard3.value[type]) {
+		return false
+	}
+
+	vcard.property.deathdate ??= vcard.property.anniversary
+	vcard3.value[type] ??= vcard.value[type]
+	vcard3.property.anniversary ??= vcard.property.anniversary
+	vcard3.property.deathdate ??= vcard.property.deathdate
+
+	return true
+}
+
 /**
  * Check whether the ical.js design sets need updating (and if so, do it)
  *
@@ -80,6 +100,7 @@ export default function(vCard) {
 
 	madeChanges |= setTypeMultiValueSeparateDQuote()
 	madeChanges |= addPronounsProperty()
+	madeChanges |= addExtendedDateProperties()
 	madeChanges |= addGroupedProperties(vCard)
 
 	return madeChanges
