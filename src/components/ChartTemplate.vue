@@ -2,164 +2,245 @@
   - SPDX-FileCopyrightText: 2022 Nextcloud GmbH and Nextcloud contributors
   - SPDX-License-Identifier: AGPL-3.0-or-later
 -->
-<template>
-	<div v-if="chartData.isTeam" class="org-chart-team">
-		<div class="inner-box">
-			<IconAccountGroup :size="20" />
-			<h3 class="org-chart-team__name">
-				{{ chartData.fullName }}
-			</h3>
-		</div>
-	</div>
-	<div v-else class="org-chart-node">
-		<div class="inner-box">
-			<router-link
-				:to="{
-					name: 'contact',
-					params: {
-						selectedGroup: selectedChart,
-						selectedContact: chartData.key,
-					},
-				}">
-				<Avatar
-					:disableTooltip="true"
-					:displayName="chartData.fullName"
-					:isNoUser="true"
-					:size="60"
-					:url="chartData.photoUrl"
-					class="org-chart-node__avatar" />
-			</router-link>
-			<div class="panel" />
-			<div class="main-container">
-				<h3 class="fullName">
-					{{ chartData.fullName }}
-				</h3>
-				<h4 class="title">
-					{{ chartData.title }}
-				</h4>
-			</div>
-			<div class="description">
-				<p v-if="chartData.directReports">
-					{{ t('contacts', 'Manages') }}: {{ chartData.directReports }}
-				</p>
-				<p v-if="chartData.totalReports">
-					{{ t('contacts', 'Oversees') }}: {{ chartData.totalReports }}
-				</p>
-			</div>
-		</div>
-	</div>
-</template>
 
-<script>
-import { NcAvatar as Avatar } from '@nextcloud/vue'
-import IconAccountGroup from 'vue-material-design-icons/AccountGroup.vue'
+<script setup lang="ts">
+import type { ChartMember, ChartNode } from '../utils/orgChart.ts'
 
-export default {
-	name: 'ChartTemplate',
-	components: {
-		Avatar,
-		IconAccountGroup,
-	},
+import { n, t } from '@nextcloud/l10n'
+import { computed } from 'vue'
+import { useRoute } from 'vue-router'
+import NcAvatar from '@nextcloud/vue/components/NcAvatar'
+import NcButton from '@nextcloud/vue/components/NcButton'
+import IconAccountGroupOutline from 'vue-material-design-icons/AccountGroupOutline.vue'
+import IconChevronDown from 'vue-material-design-icons/ChevronDown.vue'
+import IconChevronUp from 'vue-material-design-icons/ChevronUp.vue'
 
-	props: {
-		chartData: {
-			type: Object,
-			default: () => {},
-		},
+const props = defineProps<{
+	/** The chart node to render */
+	chartData: ChartNode
+	/** The sub-nodes currently shown, shared by every node of the chart */
+	openNodeIds: ReadonlySet<string>
+	/** Show or hide a sub-node */
+	onToggle: (nodeId: string) => void
+}>()
 
-		onAvatarClick: {
-			type: Function,
-			default: () => {},
-		},
-	},
+const route = useRoute()
 
-	computed: {
-		selectedChart() {
-			return this.$route.params.selectedChart
-		},
-	},
+const reportsSummary = computed(() => {
+	const { directReports, totalReports } = props.chartData
+	if (!directReports) {
+		return ''
+	}
+	const direct = n('contacts', '%n report', '%n reports', directReports)
+	return totalReports > directReports
+		? t('contacts', '{direct} · {total} people', { direct, total: totalReports })
+		: direct
+})
+
+const teamSize = computed(() => n('contacts', '%n person', '%n people', props.chartData.teamSize))
+
+// The lead first, then the members
+const rows = computed(() => props.chartData.lead
+	? [{ ...props.chartData.lead, isLead: true }, ...props.chartData.members.map((member) => ({ ...member, isLead: false }))]
+	: [])
+
+/**
+ * Label of the button showing the team or reports of a member
+ *
+ * @param row The member
+ */
+function toggleLabel(row: ChartMember) {
+	return props.openNodeIds.has(row.subNodeId!)
+		? t('contacts', 'Hide the team of {name}', { name: row.fullName })
+		: t('contacts', 'Show the team of {name}', { name: row.fullName })
+}
+
+/**
+ * Route to the contact of a person.
+ *
+ * @param key The contact key
+ */
+function contactRoute(key: string) {
+	return { name: 'contact', params: { selectedGroup: route.params.selectedChart, selectedContact: key } }
+}
+
+/**
+ * The avatar image of a person, if any.
+ *
+ * @param person The person
+ */
+function avatarUrl(person: ChartMember | ChartNode) {
+	return person.photoUrl ?? undefined
 }
 </script>
 
-<style lang="scss" scoped>
-.org-chart-team {
-	.inner-box {
-		display: flex;
-		align-items: center;
-		justify-content: center;
-		gap: calc(var(--default-grid-baseline) * 2);
-		height: 60px;
-		padding-inline: calc(var(--default-grid-baseline) * 4);
-		border: 2px dashed var(--color-primary-element);
-		border-radius: var(--border-radius-large);
-		background-color: var(--color-primary-element-light);
-		color: var(--color-primary-element-light-text);
-	}
+<template>
+	<div v-if="chartData.isTeam" class="org-chart-team inner-box">
+		<div class="org-chart-team__header">
+			<IconAccountGroupOutline class="org-chart-team__icon" :size="20" />
+			<span class="org-chart-team__name">{{ chartData.fullName }}</span>
+			<span class="org-chart-team__size">{{ teamSize }}</span>
+		</div>
+		<div v-for="row in rows" :key="row.uid" class="org-chart-team__row">
+			<router-link class="org-chart-team__person" :to="contactRoute(row.key)">
+				<NcAvatar
+					disableTooltip
+					isNoUser
+					:displayName="row.fullName"
+					:url="avatarUrl(row)"
+					:size="32" />
+				<span class="org-chart-text">
+					<span class="org-chart-text__name">{{ row.fullName }}</span>
+					<span v-if="row.title" class="org-chart-text__sub">{{ row.title }}</span>
+				</span>
+			</router-link>
+			<span v-if="row.isLead" class="org-chart-team__lead">{{ t('contacts', 'Lead') }}</span>
+			<NcButton
+				v-else-if="row.subNodeId"
+				variant="tertiary"
+				size="small"
+				:aria-label="toggleLabel(row)"
+				:title="toggleLabel(row)"
+				:aria-expanded="openNodeIds.has(row.subNodeId) ? 'true' : 'false'"
+				@click.stop="onToggle(row.subNodeId)">
+				<template #icon>
+					<IconChevronUp v-if="openNodeIds.has(row.subNodeId)" :size="20" />
+					<IconChevronDown v-else :size="20" />
+				</template>
+			</NcButton>
+		</div>
+	</div>
 
-	&__name {
-		margin: 0;
+	<router-link
+		v-else
+		class="org-chart-person inner-box"
+		:to="contactRoute(chartData.key!)">
+		<NcAvatar
+			disableTooltip
+			isNoUser
+			:displayName="chartData.fullName"
+			:url="avatarUrl(chartData)"
+			:size="44" />
+		<span class="org-chart-text">
+			<span class="org-chart-text__name">{{ chartData.fullName }}</span>
+			<span v-if="chartData.title" class="org-chart-text__sub">{{ chartData.title }}</span>
+			<span v-if="reportsSummary" class="org-chart-text__sub">{{ reportsSummary }}</span>
+		</span>
+	</router-link>
+</template>
+
+<style lang="scss" scoped>
+.inner-box {
+	box-sizing: border-box;
+	overflow: hidden;
+	border: 1px solid var(--color-border-dark);
+	border-radius: var(--border-radius-container, var(--border-radius-large));
+	background-color: var(--color-main-background);
+	color: var(--color-main-text);
+}
+
+.inner-box-highlight {
+	border: 2px solid var(--color-primary-element);
+}
+
+.org-chart-text {
+	display: flex;
+	flex-direction: column;
+	min-width: 0;
+	line-height: 1.35;
+
+	&__name,
+	&__sub {
 		overflow: hidden;
 		text-overflow: ellipsis;
 		white-space: nowrap;
 	}
+
+	&__name {
+		font-weight: var(--font-weight-element, 500);
+	}
+
+	&__sub {
+		color: var(--color-text-maxcontrast);
+		font-size: var(--font-size-small, 13px);
+	}
 }
 
-.org-chart-node {
-	background-color: var(--color-main-background);
-	height: 175px;
-	border-radius: var(--border-radius-large);
-	overflow: visible;
+.org-chart-person {
+	display: flex;
+	align-items: center;
+	gap: calc(var(--default-grid-baseline) * 3);
+	height: 80px;
+	padding: calc(var(--default-grid-baseline) * 3);
 
-	&__avatar {
-		margin-top: -30px;
-		border: 1px solid var(--color-border);
+	&:hover {
+		background-color: var(--color-background-hover);
 	}
+}
 
-	.inner-box {
+.org-chart-team {
+	&__header {
 		display: flex;
-		flex-direction: column;
 		align-items: center;
-		height: 175px;
-		padding-top: 0;
-		margin-top: 30px;
-		border: 1px solid var(--color-border);
-		border-radius: var(--border-radius-large);
-		background-color: var(--color-main-background);
+		gap: calc(var(--default-grid-baseline) * 2);
+		height: 46px;
+		padding-inline: calc(var(--default-grid-baseline) * 3);
+		border-bottom: 1px solid var(--color-border);
+	}
 
-		.main-container {
-			padding: 20px;
-			text-align: center;
-			flex: 1;
+	&__icon {
+		color: var(--color-text-maxcontrast);
+	}
 
-			.fullName {
-				color: var(--color-primary-element);
-				font-weight: bold;
-			}
+	&__name {
+		flex: 1;
+		overflow: hidden;
+		font-weight: var(--font-weight-heading, 600);
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
 
-			.title {
-				margin-top: 4px;
-			}
+	&__size {
+		color: var(--color-text-maxcontrast);
+		font-size: var(--font-size-small, 13px);
+	}
+
+	&__row {
+		display: flex;
+		align-items: center;
+		gap: calc(var(--default-grid-baseline) * 2);
+		height: 54px;
+		padding-inline: calc(var(--default-grid-baseline) * 3);
+		color: var(--color-main-text);
+
+		& + & {
+			border-top: 1px solid var(--color-border);
 		}
 
-		.description {
-			display: flex;
-			justify-content: space-between;
-			width: 100%;
-			padding: 15px;
+		&:hover {
+			background-color: var(--color-background-hover);
 		}
 	}
 
-	.inner-box-highlight {
-		border: 2px solid var(--color-primary-element) !important;
+	&__person {
+		display: flex;
+		flex: 1;
+		align-items: center;
+		gap: calc(var(--default-grid-baseline) * 2.5);
+		min-width: 0;
+		height: 100%;
+		color: var(--color-main-text);
 	}
 
-	.panel {
-		width: 100%;
-		margin: -34px -1px 0 -1px;
-		background-color: var(--color-primary-element);
-		height: 15px;
-		border-start-start-radius: var(--border-radius-large);
-		border-start-end-radius: var(--border-radius-large);
+	&__lead {
+		flex-shrink: 0;
+		margin-inline-start: auto;
+		padding-inline: calc(var(--default-grid-baseline) * 2);
+		border-radius: var(--border-radius-small, 4px);
+		background-color: var(--color-background-dark);
+		font-size: 12px;
+		font-weight: var(--font-weight-element, 500);
+		line-height: 20px;
 	}
 }
 </style>
