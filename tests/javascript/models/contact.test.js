@@ -111,3 +111,25 @@ describe('Test reading an invalid REV', () => {
 		expect(contact.vCard.hasProperty('rev')).toBe(false)
 	})
 })
+
+describe('Test reading teams', () => {
+	test('Returns every X-NC-TEAM in order', () => {
+		const contact = new Contact([
+			'BEGIN:VCARD',
+			'VERSION:3.0',
+			'UID:dev',
+			'FN:Developer',
+			'X-NC-TEAM;X-NC-SCOPE=v2-local:Files team',
+			'X-NC-TEAM:Viewer',
+			'END:VCARD',
+		].join('\r\n'))
+
+		expect(contact.teams).toStrictEqual(['Files team', 'Viewer'])
+	})
+
+	test('Returns no team without X-NC-TEAM', () => {
+		const contact = new Contact('BEGIN:VCARD\r\nVERSION:3.0\r\nUID:dev\r\nFN:Developer\r\nEND:VCARD')
+
+		expect(contact.teams).toStrictEqual([])
+	})
+})

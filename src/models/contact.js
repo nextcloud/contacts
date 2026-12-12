@@ -37,6 +37,7 @@ export const MinimalContactProperties = [
 	'X-PHONETIC-FIRST-NAME',
 	'X-PHONETIC-LAST-NAME',
 	'X-MANAGERSNAME',
+	'X-NC-TEAM',
 	'TITLE',
 	'NOTE',
 	'RELATED',
@@ -404,6 +405,19 @@ export default class Contact {
 			return null
 		}
 		return prop.getFirstParameter('uid') ?? null
+	}
+
+	/**
+	 * Return the team names of the X-NC-TEAM properties
+	 *
+	 * @readonly
+	 * @memberof Contact
+	 * @return {string[]}
+	 */
+	get teams() {
+		return this.vCard.getAllProperties('x-nc-team')
+			.map((prop) => prop.getFirstValue())
+			.filter((team) => typeof team === 'string' && team !== '')
 	}
 
 	/**
