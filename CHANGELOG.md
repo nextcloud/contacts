@@ -1,3 +1,17 @@
+## [8.10.2](https://github.com/nextcloud/contacts/compare/v8.10.1...v8.10.2) (2026-12-15)
+
+
+### Bug Fixes
+
+* **deps:** Fix npm audit ([f91ebe8](https://github.com/nextcloud/contacts/commit/f91ebe810e53620f77be3aac4bae059969f94996))
+* **l10n:** Update translations from Transifex ([1d32292](https://github.com/nextcloud/contacts/commit/1d32292176869454ca3cbed83e36f67fb7b6de1c))
+* **l10n:** Update translations from Transifex ([2ef7fe5](https://github.com/nextcloud/contacts/commit/2ef7fe580be9b86b34c8c13a197761d577995093))
+* **l10n:** Update translations from Transifex ([0787da9](https://github.com/nextcloud/contacts/commit/0787da9f0e1b1b1959f7ac5b67a1175c8703cf31))
+* **l10n:** Update translations from Transifex ([fda58c1](https://github.com/nextcloud/contacts/commit/fda58c111d5130154cc2f270de0396c418796bb0))
+* **l10n:** Update translations from Transifex ([a3d1fac](https://github.com/nextcloud/contacts/commit/a3d1facffaab9acf77a77e09fdcd96b9115319ef))
+
+
+
 ## [8.10.1](https://github.com/nextcloud/contacts/compare/v8.10.0...v8.10.1) (2026-12-09)
 
 
