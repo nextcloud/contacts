@@ -20,11 +20,13 @@ use OCA\FederatedFileSharing\AddressHandler;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Utility\ITimeFactory;
+use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IAppConfig;
 use OCP\IURLGenerator;
 use OCP\IUser;
 use OCP\IUserManager;
 use OCP\IUserSession;
+use OCP\Log\Audit\CriticalActionPerformedEvent;
 use PHPUnit\Framework\MockObject\MockObject;
 use Psr\Log\LoggerInterface;
 use Test\TestCase;
@@ -40,6 +42,7 @@ class FederatedInvitesServiceTest extends TestCase {
 	private FederatedInviteMapper&MockObject $federatedInviteMapper;
 	private LoggerInterface&MockObject $logger;
 	private SocialApiService&MockObject $socialApiService;
+	private IEventDispatcher&MockObject $eventDispatcher;
 
 	private FederatedInvitesService $federatedInvitesService;
 
@@ -55,6 +58,7 @@ class FederatedInvitesServiceTest extends TestCase {
 		$this->federatedInviteMapper = $this->createMock(FederatedInviteMapper::class);
 		$this->logger = $this->createMock(LoggerInterface::class);
 		$this->socialApiService = $this->createMock(SocialApiService::class);
+		$this->eventDispatcher = $this->createMock(IEventDispatcher::class);
 
 		$this->federatedInvitesService = new FederatedInvitesService(
 			$this->addressHandler,
@@ -66,7 +70,19 @@ class FederatedInvitesServiceTest extends TestCase {
 			$this->federatedInviteMapper,
 			$this->logger,
 			$this->socialApiService,
+			$this->eventDispatcher,
 		);
+	}
+
+	private function expectAuditEvent(string $operation, array $parameters): void {
+		$this->eventDispatcher->expects(self::once())
+			->method('dispatchTyped')
+			->willReturnCallback(function (CriticalActionPerformedEvent $event) use ($operation, $parameters): void {
+				$this->assertSame($parameters, $event->getParameters());
+				if (method_exists($event, 'getOperation')) {
+					$this->assertSame($operation, $event->getOperation());
+				}
+			});
 	}
 
 	private function buildInvitation(
@@ -95,6 +111,7 @@ class FederatedInvitesServiceTest extends TestCase {
 		$this->appConfig->expects(self::once())
 			->method('setValueBool')
 			->with('contacts', 'ocm_invites_optional_mail', true);
+		$this->expectAuditEvent('contacts.ocm_config.updated', ['configKey' => 'ocm_invites_optional_mail', 'configValue' => 'true']);
 
 		$result = $this->federatedInvitesService->setOcmInviteBoolSetting('ocm_invites_optional_mail', true);
 
@@ -104,6 +121,8 @@ class FederatedInvitesServiceTest extends TestCase {
 	public function testSetOcmInviteBoolSettingRejectsUnknownKey(): void {
 		$this->appConfig->expects(self::never())
 			->method('setValueBool');
+		$this->eventDispatcher->expects(self::never())
+			->method('dispatchTyped');
 
 		$result = $this->federatedInvitesService->setOcmInviteBoolSetting('ocm_invites_arbitrary_unknown_key', true);
 
@@ -283,6 +302,7 @@ class FederatedInvitesServiceTest extends TestCase {
 
 	public function testInviteAcceptedMarksInviteAcceptedAndCreatesSenderSideContact(): void {
 		$invitation = $this->buildInvitation();
+		$invitation->setId(7);
 		$this->federatedInviteMapper->expects(self::once())
 			->method('findByToken')
 			->with('token-123')
@@ -316,6 +336,12 @@ class FederatedInvitesServiceTest extends TestCase {
 				'UID' => 'created-uid',
 				'ADDRESSBOOK_URI' => 'work',
 			]);
+		$this->expectAuditEvent('contacts.federated_invite.remote_accepted', [
+			'inviteId' => 7,
+			'userId' => 'sender',
+			'remoteUserId' => 'michiel',
+			'remoteProvider' => 'https://nextcloud2.docker',
+		]);
 
 		$response = $this->federatedInvitesService->inviteAccepted(
 			'https://nextcloud2.docker',
