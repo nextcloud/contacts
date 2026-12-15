@@ -1,5 +1,31 @@
 # Changelog
 All notable changes to this project will be documented in this file.
+# 8.11.0 (unreleased)
+
+### Features
+
+* **audit** Log federated invites and app settings
+* **settings** Show CardDAV setup URLs
+* **contacts** Move Federated Cloud ID to additional info list
+* **deps** Add PHP 8.6 support
+
+### Bug Fixes
+
+* **contacts** Read and write REV consistently for vCard 3.0 and 4.0
+* **contacts** Do not crash on a malformed REV
+* **contacts** Parse vCard 3 string dates
+* **contacts** Create new contacts in the selected address book
+* **contacts** Select moved contact in its new address book
+* **contacts** Use string default value for related contacts field
+* **contacts** Treat default FN "Name" in missing FN check
+* **contacts** Automatic scroll to selected contact
+* **federation** Fix Federated Cloud ID displayed as array object
+* **invites** Add info text on which fields are exchanged
+* **teams** Show accept button for membership requests
+* **teams** Enforce minimum team name length in UI
+* **address book** More specific name for address book property select
+* **l10n** Get locale in canonical format
+
 # 8.9.0 (unreleased)
 
 ### Features 
