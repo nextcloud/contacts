@@ -112,24 +112,24 @@ describe('Test reading an invalid REV', () => {
 	})
 })
 
-describe('Test reading teams', () => {
-	test('Returns every X-NC-TEAM in order', () => {
+describe('Test reading departments', () => {
+	test('Returns every X-NC-DEPARTMENT in order', () => {
 		const contact = new Contact([
 			'BEGIN:VCARD',
 			'VERSION:3.0',
 			'UID:dev',
 			'FN:Developer',
-			'X-NC-TEAM;X-NC-SCOPE=v2-local:Files team',
-			'X-NC-TEAM:Viewer',
+			'X-NC-DEPARTMENT;X-NC-SCOPE=v2-local:Files department',
+			'X-NC-DEPARTMENT:Viewer',
 			'END:VCARD',
 		].join('\r\n'))
 
-		expect(contact.teams).toStrictEqual(['Files team', 'Viewer'])
+		expect(contact.departments).toStrictEqual(['Files department', 'Viewer'])
 	})
 
-	test('Returns no team without X-NC-TEAM', () => {
+	test('Returns no department without X-NC-DEPARTMENT', () => {
 		const contact = new Contact('BEGIN:VCARD\r\nVERSION:3.0\r\nUID:dev\r\nFN:Developer\r\nEND:VCARD')
 
-		expect(contact.teams).toStrictEqual([])
+		expect(contact.departments).toStrictEqual([])
 	})
 })

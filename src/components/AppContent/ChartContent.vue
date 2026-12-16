@@ -45,7 +45,7 @@ export default {
 				people.set(contact.uid, {
 					uid: contact.uid,
 					managerUid: contact.managersName,
-					teams: contact.teams,
+					departments: contact.departments,
 					key: contact.key,
 					fullName: contact.displayName,
 					title: contact.title,

@@ -7,8 +7,8 @@ export interface ChartPerson {
 	uid: string
 	/** UID of the manager, from X-MANAGERSNAME */
 	managerUid: string | null
-	/** Team names, from X-NC-TEAM */
-	teams: string[]
+	/** Department names, from X-NC-DEPARTMENT */
+	departments: string[]
 	key: string
 	fullName: string
 	title: string | null
@@ -21,15 +21,15 @@ export interface ChartNode {
 	parentNodeId: string | null
 	/** Read by d3-org-chart: show the children of this node on the first render */
 	_expanded: boolean
-	/** A team box, the other fields of the person are empty */
-	isTeam: boolean
+	/** A department box, the other fields of the person are empty */
+	isDepartment: boolean
 	uid: string | null
 	key: string | null
 	fullName: string
 	title: string | null
 	org: string | null
 	photoUrl: string | null
-	/** People reporting to this person, team boxes and repeated cards left out */
+	/** People reporting to this person, department boxes and repeated cards left out */
 	directReports: number
 	/** Everyone below this person, counted once */
 	totalReports: number
@@ -48,11 +48,11 @@ export function getChartHeads(people: Map<string, ChartPerson>): ChartPerson[] {
 /**
  * Build the nodes of the chart headed by `head`.
  *
- * Reports are grouped by team into team boxes under their manager. A box is led
- * by the report who manages people in that team, or else by the manager again,
- * so someone leading their department and one of its teams shows up twice.
- * Reports in the same team as the person above them, and reports without a
- * team, stay directly under that person. Someone in several teams shows up in
+ * Reports are grouped by department into department boxes under their manager. A box is led
+ * by the report who manages people in that department, or else by the manager again,
+ * so a director who also leads one of the departments below shows up twice.
+ * Reports in the same department as the person above them, and reports without a
+ * department, stay directly under that person. Someone in several departments shows up in
  * each one, with their own reports only under the first.
  *
  * @param people Everyone in the address book, by UID
@@ -86,7 +86,7 @@ export function buildChart(people: Map<string, ChartPerson>, head: ChartPerson):
 			nodeId,
 			parentNodeId,
 			_expanded: open,
-			isTeam: false,
+			isDepartment: false,
 			uid: person.uid,
 			key: person.key,
 			fullName: person.fullName,
@@ -99,16 +99,16 @@ export function buildChart(people: Map<string, ChartPerson>, head: ChartPerson):
 		return nodeId
 	}
 
-	const addTeam = (team: string, parentNodeId: string): string => {
-		const nodeId = `${parentNodeId}/team:${team}`
+	const addDepartment = (department: string, parentNodeId: string): string => {
+		const nodeId = `${parentNodeId}/department:${department}`
 		nodes.push({
 			nodeId,
 			parentNodeId,
 			_expanded: true,
-			isTeam: true,
+			isDepartment: true,
 			uid: null,
 			key: null,
-			fullName: team,
+			fullName: department,
 			title: null,
 			org: null,
 			photoUrl: null,
@@ -118,14 +118,14 @@ export function buildChart(people: Map<string, ChartPerson>, head: ChartPerson):
 		return nodeId
 	}
 
-	const managesInTeam = (person: ChartPerson, team: string) => (reportsOf.get(person.uid) ?? []).some((report) => report.teams.includes(team))
+	const managesInDepartment = (person: ChartPerson, department: string) => (reportsOf.get(person.uid) ?? []).some((report) => report.departments.includes(department))
 
 	/**
-	 * Add the reports of `manager` below `nodeId`, the team the manager stands in being `context`.
+	 * Add the reports of `manager` below `nodeId`, the department the manager stands in being `context`.
 	 *
 	 * @param manager The person whose reports to add
 	 * @param nodeId The node of the manager
-	 * @param context The team of the box the manager is in, or their first team
+	 * @param context The department of the box the manager is in, or their first department
 	 */
 	const expand = (manager: ChartPerson, nodeId: string, context: string | null): void => {
 		// Only expand someone once, and never loop on a manager cycle
@@ -137,40 +137,40 @@ export function buildChart(people: Map<string, ChartPerson>, head: ChartPerson):
 		const boxes = new Map<string, ChartPerson[]>()
 		const direct: ChartPerson[] = []
 		for (const report of reportsOf.get(manager.uid) ?? []) {
-			if (report.teams.length === 0 || report.teams.includes(context ?? '')) {
+			if (report.departments.length === 0 || report.departments.includes(context ?? '')) {
 				direct.push(report)
 				continue
 			}
-			for (const team of report.teams) {
-				boxes.set(team, [...(boxes.get(team) ?? []), report])
+			for (const department of report.departments) {
+				boxes.set(department, [...(boxes.get(department) ?? []), report])
 			}
 		}
 
 		for (const report of direct) {
 			const reportNodeId = addPerson(report, nodeId)
-			expand(report, reportNodeId, report.teams.includes(context ?? '') ? context : null)
+			expand(report, reportNodeId, report.departments.includes(context ?? '') ? context : null)
 		}
 
-		for (const [team, members] of boxes) {
-			const teamNodeId = addTeam(team, nodeId)
-			const lead = members.find((member) => managesInTeam(member, team))
-			const leadNodeId = addPerson(lead ?? manager, teamNodeId, true)
+		for (const [department, members] of boxes) {
+			const departmentNodeId = addDepartment(department, nodeId)
+			const lead = members.find((member) => managesInDepartment(member, department))
+			const leadNodeId = addPerson(lead ?? manager, departmentNodeId, true)
 			if (lead) {
-				expand(lead, leadNodeId, team)
+				expand(lead, leadNodeId, department)
 			}
 			for (const member of members) {
 				if (member === lead) {
 					continue
 				}
 				// Without a lead, the members sit under the manager's second card
-				const memberNodeId = addPerson(member, lead ? teamNodeId : leadNodeId)
-				if (member.teams[0] === team) {
-					expand(member, memberNodeId, team)
+				const memberNodeId = addPerson(member, lead ? departmentNodeId : leadNodeId)
+				if (member.departments[0] === department) {
+					expand(member, memberNodeId, department)
 				}
 			}
 		}
 	}
 
-	expand(head, addPerson(head, null), head.teams[0] ?? null)
+	expand(head, addPerson(head, null), head.departments[0] ?? null)
 	return nodes
 }

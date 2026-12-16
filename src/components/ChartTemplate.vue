@@ -3,10 +3,10 @@
   - SPDX-License-Identifier: AGPL-3.0-or-later
 -->
 <template>
-	<div v-if="chartData.isTeam" class="org-chart-team">
+	<div v-if="chartData.isDepartment" class="org-chart-department">
 		<div class="inner-box">
 			<IconAccountGroup :size="20" />
-			<h3 class="org-chart-team__name">
+			<h3 class="org-chart-department__name">
 				{{ chartData.fullName }}
 			</h3>
 		</div>
@@ -82,7 +82,7 @@ export default {
 </script>
 
 <style lang="scss" scoped>
-.org-chart-team {
+.org-chart-department {
 	.inner-box {
 		display: flex;
 		align-items: center;

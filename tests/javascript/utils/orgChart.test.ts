@@ -8,10 +8,10 @@ import type { ChartNode, ChartPerson } from '../../../src/utils/orgChart.ts'
 import { buildChart, getChartHeads } from '../../../src/utils/orgChart.ts'
 
 function people(list: Array<[string, string | null, string[]]>): Map<string, ChartPerson> {
-	return new Map(list.map(([uid, managerUid, teams]) => [uid, {
+	return new Map(list.map(([uid, managerUid, departments]) => [uid, {
 		uid,
 		managerUid,
-		teams,
+		departments,
 		key: `key-${uid}`,
 		fullName: uid,
 		title: null,
@@ -21,7 +21,7 @@ function people(list: Array<[string, string | null, string[]]>): Map<string, Cha
 }
 
 /**
- * The tree as indented lines, team boxes in brackets, children sorted
+ * The tree as indented lines, department boxes in brackets, children sorted
  *
  * @param nodes The chart nodes
  */
@@ -29,7 +29,7 @@ function tree(nodes: ChartNode[]): string[] {
 	const lines: string[] = []
 	const walk = (parentNodeId: string | null, depth: number) => {
 		nodes.filter((node) => node.parentNodeId === parentNodeId)
-			.map((node) => ({ node, label: node.isTeam ? `[${node.fullName}]` : node.fullName }))
+			.map((node) => ({ node, label: node.isDepartment ? `[${node.fullName}]` : node.fullName }))
 			.sort((a, b) => a.label.localeCompare(b.label))
 			.forEach(({ node, label }) => {
 				lines.push('  '.repeat(depth) + label)
@@ -41,33 +41,33 @@ function tree(nodes: ChartNode[]): string[] {
 }
 
 describe('buildChart', () => {
-	test('a director leading their own team shows up in the team box', () => {
+	test('a director leading their own department shows up in the department box', () => {
 		const org = people([
-			['stephan', null, ['Files department']],
-			['dev1', 'stephan', ['Files team']],
-			['dev2', 'stephan', ['Files team']],
-			['louis', 'stephan', ['IDP team']],
-			['idp1', 'louis', ['IDP team']],
-			['marcel', 'stephan', ['Desktop team']],
-			['desktop1', 'marcel', ['Desktop team']],
+			['stephan', null, ['Files']],
+			['dev1', 'stephan', ['Files department']],
+			['dev2', 'stephan', ['Files department']],
+			['louis', 'stephan', ['IDP department']],
+			['idp1', 'louis', ['IDP department']],
+			['marcel', 'stephan', ['Desktop department']],
+			['desktop1', 'marcel', ['Desktop department']],
 		])
 
 		expect(tree(buildChart(org, org.get('stephan')!))).toStrictEqual([
 			'stephan',
-			'  [Desktop team]',
+			'  [Desktop department]',
 			'    marcel',
 			'      desktop1',
-			'  [Files team]',
+			'  [Files department]',
 			'    stephan',
 			'      dev1',
 			'      dev2',
-			'  [IDP team]',
+			'  [IDP department]',
 			'    louis',
 			'      idp1',
 		])
 	})
 
-	test('reports without a team or in the team of their manager stay direct', () => {
+	test('reports without a department or in the department of their manager stay direct', () => {
 		const org = people([
 			['boss', null, ['Board']],
 			['assistant', 'boss', []],
@@ -81,16 +81,16 @@ describe('buildChart', () => {
 		])
 	})
 
-	test('someone in several teams shows up in each, with their reports once', () => {
+	test('someone in several departments shows up in each, with their reports once', () => {
 		const org = people([
 			['lead', null, []],
-			['dev', 'lead', ['Files team', 'Viewer']],
-			['intern', 'dev', ['Files team']],
+			['dev', 'lead', ['Files department', 'Viewer']],
+			['intern', 'dev', ['Files department']],
 		])
 
 		expect(tree(buildChart(org, org.get('lead')!))).toStrictEqual([
 			'lead',
-			'  [Files team]',
+			'  [Files department]',
 			'    dev',
 			'      intern',
 			'  [Viewer]',
@@ -99,13 +99,13 @@ describe('buildChart', () => {
 		])
 	})
 
-	test('counts people once, without team boxes and repeated cards', () => {
+	test('counts people once, without department boxes and repeated cards', () => {
 		const org = people([
 			['stephan', null, []],
-			['dev1', 'stephan', ['Files team']],
-			['dev2', 'stephan', ['Files team', 'Viewer']],
-			['louis', 'stephan', ['IDP team']],
-			['idp1', 'louis', ['IDP team']],
+			['dev1', 'stephan', ['Files department']],
+			['dev2', 'stephan', ['Files department', 'Viewer']],
+			['louis', 'stephan', ['IDP department']],
+			['idp1', 'louis', ['IDP department']],
 		])
 		const nodes = buildChart(org, org.get('stephan')!)
 		const counts = (nodeId: string) => {
@@ -114,33 +114,33 @@ describe('buildChart', () => {
 		}
 
 		expect(counts('stephan')).toStrictEqual([3, 4])
-		expect(counts('stephan/team:Files team/stephan')).toStrictEqual([3, 4])
-		expect(counts('stephan/team:IDP team/louis')).toStrictEqual([1, 1])
+		expect(counts('stephan/department:Files department/stephan')).toStrictEqual([3, 4])
+		expect(counts('stephan/department:IDP department/louis')).toStrictEqual([1, 1])
 	})
 
-	test('opens the head, the team boxes and their leads', () => {
+	test('opens the head, the department boxes and their leads', () => {
 		const org = people([
 			['stephan', null, []],
-			['dev1', 'stephan', ['Files team']],
-			['louis', 'stephan', ['IDP team']],
-			['idp1', 'louis', ['IDP team']],
+			['dev1', 'stephan', ['Files department']],
+			['louis', 'stephan', ['IDP department']],
+			['idp1', 'louis', ['IDP department']],
 		])
 		const open = buildChart(org, org.get('stephan')!).filter((node) => node._expanded).map((node) => node.nodeId)
 
 		expect(open).toStrictEqual([
 			'stephan',
-			'stephan/team:Files team',
-			'stephan/team:Files team/stephan',
-			'stephan/team:IDP team',
-			'stephan/team:IDP team/louis',
+			'stephan/department:Files department',
+			'stephan/department:Files department/stephan',
+			'stephan/department:IDP department',
+			'stephan/department:IDP department/louis',
 		])
 	})
 
 	test('every node id is unique', () => {
 		const org = people([
 			['stephan', null, []],
-			['dev1', 'stephan', ['Files team', 'Viewer']],
-			['dev2', 'stephan', ['Files team']],
+			['dev1', 'stephan', ['Files department', 'Viewer']],
+			['dev2', 'stephan', ['Files department']],
 		])
 		const ids = buildChart(org, org.get('stephan')!).map((node) => node.nodeId)
 
