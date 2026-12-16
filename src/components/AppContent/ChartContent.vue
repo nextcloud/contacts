@@ -12,7 +12,7 @@
 import { NcAppContent as AppContent } from '@nextcloud/vue'
 import OrgChart from '../OrgChart.vue'
 import logger from '../../services/logger.js'
-import { buildChart, getChartHeads } from '../../utils/orgChart.ts'
+import { buildChart, DEPARTMENT_SEPARATOR, getChartHeads } from '../../utils/orgChart.ts'
 
 export default {
 	name: 'ChartContent',
@@ -45,7 +45,7 @@ export default {
 				people.set(contact.uid, {
 					uid: contact.uid,
 					managerUid: contact.managersName,
-					departments: contact.departments,
+					departments: contact.departments.map((path) => path.join(DEPARTMENT_SEPARATOR)),
 					key: contact.key,
 					fullName: contact.displayName,
 					title: contact.title,

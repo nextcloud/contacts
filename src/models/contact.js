@@ -37,7 +37,6 @@ export const MinimalContactProperties = [
 	'X-PHONETIC-FIRST-NAME',
 	'X-PHONETIC-LAST-NAME',
 	'X-MANAGERSNAME',
-	'X-NC-DEPARTMENT',
 	'TITLE',
 	'NOTE',
 	'RELATED',
@@ -408,16 +407,19 @@ export default class Contact {
 	}
 
 	/**
-	 * Return the department names of the X-NC-DEPARTMENT properties
+	 * Return the departments, from the organizational units of every ORG
+	 * (RFC 6350 6.6.4): each is a path of names from the top level down
 	 *
 	 * @readonly
 	 * @memberof Contact
-	 * @return {string[]}
+	 * @return {string[][]}
 	 */
 	get departments() {
-		return this.vCard.getAllProperties('x-nc-department')
+		return this.vCard.getAllProperties('org')
 			.map((prop) => prop.getFirstValue())
-			.filter((department) => typeof department === 'string' && department !== '')
+			.filter((parts) => Array.isArray(parts))
+			.map((parts) => parts.slice(1).map((name) => (typeof name === 'string' ? name.trim() : '')).filter((name) => name !== ''))
+			.filter((path) => path.length > 0)
 	}
 
 	/**

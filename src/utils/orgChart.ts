@@ -3,6 +3,18 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 
+/** Joins the levels of a department path into one name, the chart shows its last level */
+export const DEPARTMENT_SEPARATOR = ' › '
+
+/**
+ * The last level of a department path, as shown on its box
+ *
+ * @param department The department, its levels joined by DEPARTMENT_SEPARATOR
+ */
+export function departmentName(department: string): string {
+	return department.split(DEPARTMENT_SEPARATOR).at(-1)!
+}
+
 export interface ChartPerson {
 	uid: string
 	/** UID of the manager, from X-MANAGERSNAME */

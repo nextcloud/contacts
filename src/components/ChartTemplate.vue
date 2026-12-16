@@ -6,8 +6,8 @@
 	<div v-if="chartData.isDepartment" class="org-chart-department">
 		<div class="inner-box">
 			<IconAccountGroup :size="20" />
-			<h3 class="org-chart-department__name">
-				{{ chartData.fullName }}
+			<h3 class="org-chart-department__name" :title="chartData.fullName">
+				{{ departmentName(chartData.fullName) }}
 			</h3>
 		</div>
 	</div>
@@ -53,6 +53,7 @@
 <script>
 import { NcAvatar as Avatar } from '@nextcloud/vue'
 import IconAccountGroup from 'vue-material-design-icons/AccountGroup.vue'
+import { departmentName } from '../utils/orgChart.ts'
 
 export default {
 	name: 'ChartTemplate',
@@ -77,6 +78,10 @@ export default {
 		selectedChart() {
 			return this.$route.params.selectedChart
 		},
+	},
+
+	methods: {
+		departmentName,
 	},
 }
 </script>
