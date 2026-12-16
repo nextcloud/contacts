@@ -166,7 +166,15 @@ export function buildChart(people: Map<string, ChartPerson>, head: ChartPerson):
 				continue
 			}
 			if (report.departments.length === 0 || report.departments.includes(context ?? '')) {
-				expand(report, addPerson(report, nodeId), report.departments.includes(context ?? '') ? context : null)
+				const own = report.departments.includes(context ?? '') ? context : null
+				// Someone who only manages one sub-department is shown as its lead, not as a card above it
+				const subDepartment = onlySubDepartment(report, own ?? '')
+				if (subDepartment !== null && !expanded.has(report.uid)) {
+					expanded.add(report.uid)
+					addColumn(subDepartment, report, reports(report), nodeId, true)
+				} else {
+					expand(report, addPerson(report, nodeId), own)
+				}
 				continue
 			}
 			for (const department of report.departments) {

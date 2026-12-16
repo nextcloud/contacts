@@ -14,6 +14,7 @@ import NcButton from '@nextcloud/vue/components/NcButton'
 import IconAccountGroupOutline from 'vue-material-design-icons/AccountGroupOutline.vue'
 import IconChevronDown from 'vue-material-design-icons/ChevronDown.vue'
 import IconChevronUp from 'vue-material-design-icons/ChevronUp.vue'
+import { departmentName } from '../utils/orgChart.ts'
 
 const props = defineProps<{
 	/** The chart node to render */
@@ -78,7 +79,7 @@ function avatarUrl(person: ChartMember | ChartNode) {
 	<div v-if="chartData.isDepartment" class="org-chart-department inner-box">
 		<div class="org-chart-department__header">
 			<IconAccountGroupOutline class="org-chart-department__icon" :size="20" />
-			<span class="org-chart-department__name">{{ chartData.fullName }}</span>
+			<span class="org-chart-department__name" :title="chartData.fullName">{{ departmentName(chartData.fullName) }}</span>
 			<span class="org-chart-department__size">{{ departmentSize }}</span>
 		</div>
 		<div v-for="row in rows" :key="row.uid" class="org-chart-department__row">

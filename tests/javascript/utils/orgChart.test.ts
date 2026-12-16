@@ -67,6 +67,23 @@ describe('buildChart', () => {
 		expect(nodes.find((node) => node.fullName === 'IDP department')!.departmentSize).toBe(3)
 	})
 
+	test('a lead in the department above leads their sub-department card directly', () => {
+		const org = people([
+			['stephan', null, ['Files department']],
+			['dev1', 'stephan', ['Files department › Files team']],
+			['dev2', 'stephan', ['Files department › Files team']],
+			['louis', 'stephan', ['Files department']],
+			['idp1', 'louis', ['Files department › IDP team']],
+			['idp2', 'louis', ['Files department › IDP team']],
+		])
+
+		expect(tree(buildChart(org, org.get('stephan')!))).toStrictEqual([
+			'stephan',
+			'  [Files department › Files team] stephan* | dev1, dev2',
+			'  [Files department › IDP team] louis | idp1, idp2',
+		])
+	})
+
 	test('people managing someone get their own card below the column', () => {
 		const org = people([
 			['head', null, []],
