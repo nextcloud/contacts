@@ -111,3 +111,22 @@ describe('Test reading an invalid REV', () => {
 		expect(contact.vCard.hasProperty('rev')).toBe(false)
 	})
 })
+
+describe('Social profile links', () => {
+	test.each([
+		['', ''],
+		['X-SOCIALPROFILE;TYPE=NEXTCLOUD:https://cloud.example.com/u/test', 'https://cloud.example.com/u/test'],
+	])('skips an untyped profile when finding a link: %s', (typedProfile, expected) => {
+		const contact = new Contact([
+			'BEGIN:VCARD',
+			'VERSION:3.0',
+			'UID:social-link-test',
+			'FN:Test contact',
+			'X-SOCIALPROFILE:x-apple:+491700000000',
+			...(typedProfile ? [typedProfile] : []),
+			'END:VCARD',
+		].join('\r\n'))
+
+		expect(contact.socialLink('NEXTCLOUD')).toBe(expected)
+	})
+})
