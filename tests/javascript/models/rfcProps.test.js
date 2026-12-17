@@ -55,4 +55,22 @@ describe('RFC props', () => {
 
 		expect(pronouns.vCard.toString()).toMatch(/^PRONOUNS:xe\\, they$/m)
 	})
+
+	test.each(['3.0', '4.0'])('reads and preserves extended date fields in vCard %s', (version) => {
+		const datedContact = new Contact(`
+			BEGIN:VCARD
+			VERSION:${version}
+			UID:123456789-123465-123456-123456789
+			FN:Test contact
+			DEATHDATE:20261029
+			ANNIVERSARY:--1028
+			END:VCARD`.replace(/\t/gmi, ''))
+
+		const deathDate = datedContact.vCard.getFirstPropertyValue('deathdate')
+		const anniversary = datedContact.vCard.getFirstPropertyValue('anniversary')
+		expect(deathDate.toString()).toBe('2026-10-29')
+		expect(anniversary.toString()).toBe('--10-28')
+		expect(datedContact.vCard.toString()).toMatch(/^DEATHDATE:20261029\r?$/m)
+		expect(datedContact.vCard.toString()).toMatch(/^ANNIVERSARY:--1028\r?$/m)
+	})
 })
