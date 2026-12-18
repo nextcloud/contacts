@@ -340,8 +340,6 @@ class FederatedInvitesController extends Controller {
 					],
 					'POST',
 					$client,
-					null,
-					false
 				);
 				$responseData = $response->getBody();
 				$data = json_decode($responseData, true);
