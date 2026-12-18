@@ -131,7 +131,11 @@ const properties = {
 		icon: 'icon-calendar-dark',
 		force: 'date', // most ppl prefer date for birthdays, time is usually irrelevant
 		defaultValue: {
-			value: new ICAL.VCardTime(null, null, 'date').fromJSDate(new Date()),
+			value: new ICAL.VCardTime(null, null, 'date').fromJSDate((() => {
+				const date = new Date()
+				date.setFullYear(date.getFullYear() - 20)
+				return date
+			})()),
 		},
 		actions: [
 			NcActionToggleYear,

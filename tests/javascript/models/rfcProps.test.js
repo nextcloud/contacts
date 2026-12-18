@@ -20,6 +20,13 @@ describe('RFC props', () => {
 		)
 	})
 
+	test('birthday default value starts twenty years before the current year', () => {
+		const defaultYear = rfcProps.properties.bday.defaultValue.value.year
+		const currentYear = new Date().getFullYear()
+
+		expect(defaultYear).toBe(currentYear - 20)
+	})
+
 	test('impp default value produces a serializable single-value property', () => {
 		const defaultData = rfcProps.properties.impp.defaultValue
 		const property = contact.vCard.addPropertyWithValue('impp', defaultData.value)
