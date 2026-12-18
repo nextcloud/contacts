@@ -302,6 +302,12 @@ onBeforeUnmount(reset)
 			height: 100%;
 		}
 
+		// d3-org-chart sets `font: 12px sans-serif` inline on every node, the cards use the theme font
+		:deep(.node-foreign-object-div) {
+			font-family: var(--font-face);
+			font-size: var(--default-font-size);
+		}
+
 		:deep(.org-chart-expand) {
 			display: inline-flex;
 			align-items: center;
