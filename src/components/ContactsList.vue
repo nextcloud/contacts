@@ -51,7 +51,7 @@
 			<Batch
 				:contacts="Array.from(multiSelectedContacts.values())"
 				mode="removeFromGroup"
-				:group-name="selectedGroup"
+				:groupName="selectedGroup"
 				@submit="finishBatch" />
 		</NcModal>
 
@@ -113,7 +113,7 @@
 					variant="tertiary"
 					:title="removeFromGroupActionTitle"
 					:disabled="!canModifyAnySelected"
-					:close-after-click="true"
+					:closeAfterClick="true"
 					@click.prevent="isRemovingFromGroup = true">
 					<IconAccountMultipleMinus :size="20" />
 				</NcButton>
