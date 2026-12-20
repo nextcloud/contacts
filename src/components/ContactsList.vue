@@ -238,7 +238,7 @@ export default {
 				},
 			],
 
-			lastToggledIndex: undefined,
+			lastToggledKey: undefined,
 			isMerging: false,
 			isMergingLoading: false,
 			isGrouping: false,
@@ -255,10 +255,8 @@ export default {
 
 			contactsList = contactsList.filter((item) => item !== undefined)
 
-			contactsList.forEach((contact, index) => {
-				if (contact !== undefined) {
-					contact.isMultiSelected = this.multiSelectedContacts.has(index)
-				}
+			contactsList.forEach((contact) => {
+				contact.isMultiSelected = this.multiSelectedContacts.has(contact.key)
 			})
 
 			return contactsList
@@ -367,7 +365,7 @@ export default {
 			this.scrollToContact(key)
 		},
 
-		// The selection is keyed by list index, so it does not carry over to another list
+		// The selection belongs to the list it was made in
 		selectedGroup() {
 			this.unselectAllMultiSelected()
 		},
@@ -459,42 +457,43 @@ export default {
 		},
 
 		onSelectMultiple(contact, index, isRange = false) {
-			if (isRange && this.lastToggledIndex !== index) {
-				if (this.onSelectRange(index)) {
+			if (isRange && this.lastToggledKey !== contact.key) {
+				if (this.onSelectRange(contact, index)) {
 					return
 				}
 			}
 
-			if (this.multiSelectedContacts.has(index)) {
-				this.multiSelectedContacts.delete(index)
+			const newSelection = new Map(this.multiSelectedContacts)
+			if (newSelection.has(contact.key)) {
+				newSelection.delete(contact.key)
 			} else {
-				this.multiSelectedContacts.set(index, contact)
+				newSelection.set(contact.key, contact)
 			}
-			this.lastToggledIndex = index
-			this.multiSelectedContacts = new Map(this.multiSelectedContacts)
+			this.lastToggledKey = contact.key
+			this.multiSelectedContacts = newSelection
 		},
 
-		onSelectRange(index) {
-			const lastToggledIndex = this.lastToggledIndex ?? undefined
-			if (lastToggledIndex === undefined) {
+		onSelectRange(contact, index) {
+			const lastToggledIndex = this.filteredList.findIndex((item) => item.key === this.lastToggledKey)
+			if (lastToggledIndex === -1) {
 				return false
 			}
 
 			const start = Math.min(lastToggledIndex, index)
 			const end = Math.max(lastToggledIndex, index)
-			const selected = this.multiSelectedContacts.has(index)
+			const selected = this.multiSelectedContacts.has(contact.key)
 
 			const newSelection = new Map(this.multiSelectedContacts)
 
-			for (let i = start; i <= end; i++) {
+			for (const item of this.filteredList.slice(start, end + 1)) {
 				if (!selected) {
-					newSelection.set(i, this.filteredList[i])
+					newSelection.set(item.key, item)
 				} else {
-					newSelection.delete(i)
+					newSelection.delete(item.key)
 				}
 			}
 
-			this.lastToggledIndex = index
+			this.lastToggledKey = contact.key
 			this.multiSelectedContacts = newSelection
 
 			return true
@@ -545,7 +544,7 @@ export default {
 
 		unselectAllMultiSelected() {
 			this.multiSelectedContacts = new Map()
-			this.lastToggledIndex = undefined
+			this.lastToggledKey = undefined
 		},
 
 		attemptDeleteAllMultiSelected() {

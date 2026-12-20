@@ -92,17 +92,71 @@ describe('Batch remove from group', () => {
 	})
 })
 
+/**
+ * Build a contacts list instance whose filtered list follows the search query
+ *
+ * @param {string[]} keys the contact keys in list order
+ * @return {object}
+ */
+function listContext(keys) {
+	const contacts = Object.fromEntries(keys.map((key) => [key, { ...contact(key, []), searchData: [key] }]))
+	const vm = {
+		...list.methods,
+		list: keys.map((key) => ({ key })),
+		contacts,
+		query: '',
+		multiSelectedContacts: new Map(),
+		lastToggledKey: undefined,
+	}
+	Object.defineProperty(vm, 'filteredList', { get: () => list.computed.filteredList.call(vm) })
+	return vm
+}
+
 describe('Contacts list multi-selection', () => {
 	test.each(['selectedGroup', 'selectedAddressbook'])('is cleared when %s changes', (watcher) => {
 		const vm = {
-			multiSelectedContacts: new Map([[0, contact('a', [])], [1, contact('b', [])]]),
-			lastToggledIndex: 1,
+			multiSelectedContacts: new Map([['a', contact('a', [])], ['b', contact('b', [])]]),
+			lastToggledKey: 'b',
 			unselectAllMultiSelected: list.methods.unselectAllMultiSelected,
 		}
 
 		list.watch[watcher].call(vm)
 
 		expect(vm.multiSelectedContacts.size).toBe(0)
-		expect(vm.lastToggledIndex).toBeUndefined()
+		expect(vm.lastToggledKey).toBeUndefined()
+	})
+
+	test('unselects a contact instead of selecting it twice when the search moved it', () => {
+		const vm = listContext(['alice', 'bob', 'carol'])
+
+		vm.query = 'carol'
+		vm.onSelectMultiple(vm.filteredList[0], 0)
+		vm.query = ''
+		const carol = vm.filteredList.find((item) => item.key === 'carol')
+		vm.onSelectMultiple(carol, vm.filteredList.indexOf(carol))
+
+		expect(Array.from(vm.multiSelectedContacts.keys())).toEqual([])
+		expect(vm.filteredList.filter((item) => item.isMultiSelected)).toEqual([])
+	})
+
+	test('marks the selected contact, not the one at its former position, after the search changes', () => {
+		const vm = listContext(['alice', 'bob', 'carol'])
+
+		vm.query = 'carol'
+		vm.onSelectMultiple(vm.filteredList[0], 0)
+		vm.query = ''
+
+		expect(vm.filteredList.filter((item) => item.isMultiSelected).map((item) => item.key)).toEqual(['carol'])
+	})
+
+	test('adds each contact of a range only once', () => {
+		const vm = listContext(['alice', 'bob', 'carol', 'dave'])
+
+		vm.query = 'carol'
+		vm.onSelectMultiple(vm.filteredList[0], 0)
+		vm.query = ''
+		vm.onSelectMultiple(vm.filteredList[1], 1, true)
+
+		expect(Array.from(vm.multiSelectedContacts.values()).map((item) => item.key)).toEqual(['carol', 'bob'])
 	})
 })
