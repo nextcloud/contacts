@@ -527,7 +527,7 @@
     "Pronouns" : "Pronomen",
     "Time zone" : "Tidszon",
     "Spoken languages" : "Talade språk",
-    "_{failed} contact failed to be read_::_{failed} contacts failed to be read_" : ["{failed} kontakt kunde inte läsas","{failed} kontakter kunde inte läsas"],
+    "_{failed} contact failed to be read_::_{failed} contacts failed to be read_" : ["Det gick inte att läsa {failed} kontakt","Det gick inte att läsa {failed} kontakter"],
     "An error has occurred in team(s). Check the console for more details." : "Ett fel har uppstått i ett eller flera team. Mer information finns i konsolen.",
     "Unable to create team {circleName}" : "Det gick inte att skapa teamet {circleName}",
     "Unable to delete team {circleId}" : "Det gick inte att ta bort teamet {circleId}",
