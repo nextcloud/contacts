@@ -31,7 +31,11 @@ export default {
 				// Stevenson;John;Philip,Paul;Dr.;Jr.,M.D.,A.C.P.
 				// -> John Stevenson
 				const n = this.component.localContact.vCard.getFirstPropertyValue('n')
-				this.component.localContact.fullName = n.slice(0, 2).reverse().join(' ')
+				this.component.localContact.fullName = n
+					.slice(0, 2)
+					.reverse()
+					.map((part) => (Array.isArray(part) ? part.join(' ') : part))
+					.join(' ')
 				this.component.$emit('update')
 			}
 		},
