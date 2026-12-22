@@ -200,9 +200,9 @@ export default {
 			const emails = this.contact.vCard.getAllProperties('email')
 			// get social networks set for the current contact
 			const availableSocial = this.contact.vCard.getAllProperties('x-socialprofile')
-				.map((a) => a.jCal[1].type.toString().toLowerCase())
+				.map((a) => a.jCal[1].type?.toString().toLowerCase())
 			const availableMessenger = this.contact.vCard.getAllProperties('impp')
-				.map((a) => a.jCal[1].type.toString().toLowerCase())
+				.map((a) => a.jCal[1].type?.toString().toLowerCase())
 			const available = [].concat(availableSocial, availableMessenger)
 			// get list of social networks that allow for avatar download
 			const supported = supportedNetworks.map((v) => v.toLowerCase())
