@@ -374,55 +374,67 @@ const actions = {
 	 * @return {Promise}
 	 */
 	async getContactsFromAddressBook(context, { addressbook }) {
-		return addressbook.dav
-			// REV is needed to sort the list by last modification
-			.findAllAndFilterBySimpleProperties([...MinimalContactProperties, 'REV'])
-			.then((response) => {
-				// We don't want to lose the url information
-				// so we need to parse one by one
-				let failed = 0
-				const contacts = response
-					.reduce((contacts, item) => {
-						try {
-							const contact = new Contact(item.data, addressbook)
-							contact.dav = item
-							contacts.push(contact)
-						} catch (error) {
-							// PARSING FAILED
-							logger.error('Error reading contact', { url: item.url, data: item.data })
-							logger.error(error)
-							failed++
-						}
-						return contacts
-					}, [])
+		let response
+		try {
+			response = await addressbook.dav
+				// REV is needed to sort the list by last modification
+				.findAllAndFilterBySimpleProperties([...MinimalContactProperties, 'REV'])
+		} catch (error) {
+			// unrecoverable error, if no contacts were loaded,
+			// remove the addressbook
+			// TODO: create a failed addressbook state and show that there was an issue?
+			context.commit('deleteAddressbook', addressbook)
+			logger.error(error)
+			return
+		}
 
-				if (failed > 0) {
-					showError(n(
-						'contacts',
-						'{failed} contact failed to be read',
-						'{failed} contacts failed to be read',
-						failed,
-						{ failed },
-					))
-				}
+		try {
+			// We don't want to lose the url information
+			// so we need to parse one by one
+			let failed = 0
+			const contacts = response
+				.reduce((contacts, item) => {
+					try {
+						const contact = new Contact(item.data, addressbook)
+						contact.dav = item
+						contacts.push(contact)
+					} catch (error) {
+						// PARSING FAILED
+						logger.error('Error reading contact', { url: item.url, data: item.data })
+						logger.error(error)
+						failed++
+					}
+					return contacts
+				}, [])
 
-				context.commit('appendContactsToAddressbook', { addressbook, contacts })
-				context.commit('extractGroupsFromContacts', contacts)
+			if (failed > 0) {
+				showError(n(
+					'contacts',
+					'{failed} contact failed to be read',
+					'{failed} contacts failed to be read',
+					failed,
+					{ failed },
+				))
+			}
 
-				// don't add contacts from disabled address book to contacts store
-				if (addressbook.enabled) {
-					context.commit('appendContacts', contacts)
-					context.commit('sortContacts')
-				}
-				return contacts
-			})
-			.catch((error) => {
-				// unrecoverable error, if no contacts were loaded,
-				// remove the addressbook
-				// TODO: create a failed addressbook state and show that there was an issue?
-				context.commit('deleteAddressbook', addressbook)
-				logger.error(error)
-			})
+			context.commit('appendContactsToAddressbook', { addressbook, contacts })
+			context.commit('extractGroupsFromContacts', contacts)
+
+			// don't add contacts from disabled address book to contacts store
+			if (addressbook.enabled) {
+				context.commit('appendContacts', contacts)
+				context.commit('sortContacts')
+			}
+			return contacts
+		} catch (error) {
+			// The contacts were fetched, so the addressbook itself is fine:
+			// keep it in the store instead of hiding it from the user
+			// (see issues #5149, #5250)
+			logger.error('Error processing the contacts of the following addressbook', { addressbook: addressbook.id, error })
+			showError(t('contacts', 'Errors occurred while processing the contacts of {addressbook}', {
+				addressbook: addressbook.displayName,
+			}))
+		}
 	},
 
 	/**
