@@ -77,6 +77,34 @@ describe('Test stripping quotes from TYPE', () => {
 
 })
 
+describe('Test social links', () => {
+
+	test('Returns the link of a typed X-SOCIALPROFILE', () => {
+		const contact = new Contact(`
+			BEGIN:VCARD
+			VERSION:3.0
+			FN:Test contact
+			X-SOCIALPROFILE;type=whatsapp:https://wa.me/491700000000
+			END:VCARD`.replace(/\t/gmi, '')
+		)
+
+		expect(contact.socialLink('whatsapp')).toBe('https://wa.me/491700000000')
+	})
+
+	test('Untyped X-SOCIALPROFILE does not throw', () => {
+		const contact = new Contact(`
+			BEGIN:VCARD
+			VERSION:3.0
+			FN:Test contact
+			X-SOCIALPROFILE;x-user=+491700000000;x-displayname=Name;x-teamidentifier=57T9237FN3;x-bundleidentifiers=net.whatsapp.WhatsApp:x-apple:+491700000000
+			END:VCARD`.replace(/\t/gmi, '')
+		)
+
+		expect(contact.socialLink('whatsapp')).toBe('')
+	})
+
+})
+
 describe('Test reading an invalid REV', () => {
 	test('Does not throw when reading a malformed revision', () => {
 		const contact = new Contact(`
