@@ -55,9 +55,16 @@ class DiasporaProviderTest extends TestCase {
 			]
 		];
 
+		$contactWithUntypedSocial = [
+			'X-SOCIALPROFILE' => [
+				['value' => 'untyped', 'type' => null]
+			]
+		];
+
 		return [
 			'contact with diaspora fields' => [$contactWithSocial, true],
-			'contact without diaspora fields' => [$contactWithoutSocial, false]
+			'contact without diaspora fields' => [$contactWithoutSocial, false],
+			'contact with untyped social field' => [$contactWithUntypedSocial, false]
 		];
 	}
 
