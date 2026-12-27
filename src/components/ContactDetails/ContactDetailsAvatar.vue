@@ -193,6 +193,7 @@ export default {
 			opened: false,
 			loading: false,
 			photoUrl: undefined,
+			photoRequest: 0,
 			root: generateRemoteUrl(`dav/files/${getCurrentUser().uid}`),
 			showCropper: false,
 			cropperOptions: {
@@ -235,9 +236,11 @@ export default {
 		},
 
 		// The list of contacts comes without the photos, they arrive with the full contact
-		'contact.photo': async function(photo) {
-			if (photo && !this.photoUrl) {
+		'contact.photo': async function(photo, previousPhoto) {
+			if (photo && (previousPhoto || !this.photoUrl)) {
 				await this.loadPhotoUrl()
+			} else if (!photo && this.photoUrl) {
+				this.clearPhotoUrl()
 			}
 		},
 	},
@@ -423,10 +426,23 @@ export default {
 			this.loading = false
 		},
 
-		async loadPhotoUrl() {
+		/**
+		 * Remove the shown photo and ignore the one that is still loading
+		 *
+		 * @return {number} the number of the next request
+		 */
+		clearPhotoUrl() {
 			this.photoUrl = undefined
+			return ++this.photoRequest
+		},
+
+		async loadPhotoUrl() {
+			const request = this.clearPhotoUrl()
 			if (this.contact.photo) {
 				const photoUrl = await this.contact.getPhotoUrl()
+				if (request !== this.photoRequest) {
+					return
+				}
 				if (!photoUrl) {
 					console.warn('contact has an invalid photo')
 					return
@@ -436,7 +452,7 @@ export default {
 				// The server has no picture for a photo without a TYPE parameter. The avatar must not get
 				// such an address: it returns to the initials once it failed, even if the photo is there by then
 				const url = `${this.contact.url}?photo`
-				if (await hasPicture(url) && !this.photoUrl && url === `${this.contact.url}?photo`) {
+				if (await hasPicture(url) && request === this.photoRequest) {
 					this.photoUrl = url
 				}
 			}

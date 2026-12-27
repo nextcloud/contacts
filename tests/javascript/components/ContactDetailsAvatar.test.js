@@ -40,6 +40,7 @@ jest.mock('vue-cropperjs', () => ({}))
 
 const PNG = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg=='
 const PHOTO = `PHOTO;ENCODING=b:${PNG}`
+const OTHER_PHOTO = 'PHOTO;ENCODING=b:R0lGODlhAQABAAAAACw='
 
 const buildContact = (name, ...lines) => {
 	const contact = reactive(new Contact([
@@ -92,7 +93,7 @@ describe('ContactDetailsAvatar', () => {
 	}
 
 	beforeEach(async () => {
-		answers = { 'blob:image/png': true }
+		answers = { 'blob:image/png': true, 'blob:image/gif': true }
 		waiting = []
 		global.Image = class {
 
@@ -158,5 +159,48 @@ describe('ContactDetailsAvatar', () => {
 		await load(props.contact)
 
 		expect(shown()).toBeUndefined()
+	})
+
+	test('does not bring back a deleted photo if the server answers later', async () => {
+		await load(props.contact, PHOTO)
+		app._instance.refs.avatar.removePhoto()
+		await settle()
+		await answer('anna', true)
+
+		expect(shown()).toBeUndefined()
+	})
+
+	test('shows the new photo if the open contact got another one', async () => {
+		await load(props.contact, PHOTO)
+		await load(props.contact, OTHER_PHOTO)
+
+		expect(shown()).toBe('blob:image/gif')
+	})
+
+	test('hides the photo if the open contact lost it', async () => {
+		await load(props.contact, PHOTO)
+		await load(props.contact)
+
+		expect(shown()).toBeUndefined()
+	})
+
+	test('does not show the photo of the previous contact if it is ready later', async () => {
+		const ben = buildContact('ben', PHOTO)
+		let ready
+		ben.getPhotoUrl = () => new Promise((resolve) => { ready = resolve })
+		await open(ben)
+		await open(buildContact('cleo', OTHER_PHOTO))
+		ready('blob:image/png')
+		await settle()
+
+		expect(shown()).toBe('blob:image/gif')
+	})
+
+	test('shows the picture of the server after a contact with a photo', async () => {
+		await load(props.contact, PHOTO)
+		await open(buildContact('ben'))
+		await answer('ben', true)
+
+		expect(shown()).toBe('https://cloud.example.test/ben.vcf?photo')
 	})
 })
