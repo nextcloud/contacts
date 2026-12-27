@@ -9,6 +9,7 @@ import { Buffer } from 'buffer'
 import ICAL from 'ical.js'
 import { v4 as uuid } from 'uuid'
 import { shallowRef, unref } from 'vue'
+import logger from '../services/logger.js'
 import updateDesignSet from '../services/updateDesignSet.js'
 import store from '../store/index.js'
 
@@ -29,24 +30,32 @@ function isEmpty(value) {
  * @return {string} the image type, jpeg if unknown
  */
 function detectImageType(photoB64Data) {
-	// base64 encodings of the magic bytes of the common image formats
-	const signatures = {
-		'/9j/': 'jpeg',
-		iVBOR: 'png',
-		R0lGO: 'gif',
-		UklGR: 'webp',
-		Qk: 'bmp',
-		PHN2Z: 'svg+xml', // '<svg'
-		PD94b: 'svg+xml', // '<?xml'
+	const hex = Buffer.from(photoB64Data.slice(0, 16), 'base64').toString('hex').toUpperCase()
+
+	if (hex.slice(0, 8) === '52494646' && hex.slice(16, 24) === '57454250') {
+		return 'webp'
 	}
-	const signature = Object.keys(signatures).find((signature) => photoB64Data.startsWith(signature))
-	if (!signature) {
+	if (hex.slice(8, 24) === '6674797061766966') {
+		return 'avif'
+	}
+
+	const signatures = {
+		'89504E47': 'png',
+		47494638: 'gif',
+		'3C3F786D': 'svg+xml',
+		'3C737667': 'svg+xml',
+		FFD8FFDB: 'jpeg',
+		FFD8FFE0: 'jpeg',
+		FFD8FFE1: 'jpeg',
+	}
+	const photoType = signatures[hex.slice(0, 8)]
+	if (!photoType) {
 		// browsers detect raster images in an img element from the content,
 		// so an assumed subtype still renders fine, but warn about the guess
-		console.warn('Could not detect the photo type from its content, assuming JPEG')
+		logger.warn('Could not detect the photo type from its content, assuming JPEG')
 		return 'jpeg'
 	}
-	return signatures[signature]
+	return photoType
 }
 
 export const ContactKindProperties = ['KIND', 'X-ADDRESSBOOKSERVER-KIND']
@@ -310,7 +319,7 @@ export default class Contact {
 			const cleanSvg = await sanitizeSVG(imageSvg)
 
 			if (!cleanSvg) {
-				console.error('Invalid SVG for the following contact. Ignoring...', this, { photoB64, photoType })
+				logger.error('Invalid SVG for the following contact. Ignoring...', { contact: this, photoB64, photoType })
 				return false
 			}
 		}
@@ -320,7 +329,7 @@ export default class Contact {
 			const blob = b64toBlob(photoB64Data, `image/${photoType}`)
 			return URL.createObjectURL(blob)
 		} catch {
-			console.error('Invalid photo for the following contact. Ignoring...', this, { photoB64, photoType })
+			logger.error('Invalid photo for the following contact. Ignoring...', { contact: this, photoB64, photoType })
 			return false
 		}
 	}
