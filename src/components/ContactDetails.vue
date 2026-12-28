@@ -811,7 +811,7 @@ export default defineComponent({
 		enableToggleBirthdayExclusion() {
 			// Wait until localContact was fetched
 			const isFetched = !!this.localContact?.vCard
-			return isFetched && !this.isInSystemAddressBook
+			return isFetched && this.canModifyCard
 		},
 
 		/**
@@ -1004,14 +1004,30 @@ export default defineComponent({
 			}
 		},
 
-		async toggleBirthdayExclusionForContact() {
+		toggleBirthdayExclusion() {
 			if (!this.localContact.vCard.hasProperty(this.excludeFromBirthdayKey)) {
 				this.localContact.vCard.addPropertyWithValue(this.excludeFromBirthdayKey, true)
 			} else {
 				this.localContact.vCard.removeProperty(this.excludeFromBirthdayKey)
 			}
+		},
 
-			await this.updateContact()
+		async toggleBirthdayExclusionForContact() {
+			const { dav } = this.localContact
+			const data = dav?.data
+
+			this.toggleBirthdayExclusion()
+			try {
+				await this.updateContact()
+			} catch (error) {
+				// Nothing was saved, so do not show the contact as changed
+				this.toggleBirthdayExclusion()
+				if (dav) {
+					dav.data = data
+				}
+				this.logger.error('Unable to toggle the birthday calendar exclusion', { error })
+				showError(t('contacts', 'Unable to update contact'))
+			}
 		},
 
 		/**
