@@ -1,6 +1,6 @@
 {
   "name": "contacts",
-  "version": "8.11.0-dev.0",
+  "version": "8.11.0-rc.1",
   "private": true,
   "description": "A contacts app for Nextcloud. Easily sync contacts from various devices, share and edit them online.",
   "keywords": [
@@ -63,7 +63,7 @@
     "@nextcloud/vue": "^9.14.1",
     "@vueuse/core": "^15.0.0",
     "b64-to-blob": "^1.2.19",
-    "camelcase": "^10.0.0",
+    "camelcase": "^10.0.1",
     "d3": "^7.9.2",
     "d3-org-chart": "^3.1.1",
     "debounce": "^3.0.0",
@@ -73,8 +73,8 @@
     "mitt": "^3.0.1",
     "moment": "^2.31.0",
     "p-limit": "^7.3.3",
-    "pinia": "^4.1.0",
-    "qreator": "^10.0.2",
+    "pinia": "^4.1.1",
+    "qreator": "^10.0.3",
     "uuid": "^14.0.3",
     "validator": "^13.15.35",
     "virtua": "^0.56.0",

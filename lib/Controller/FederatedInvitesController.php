@@ -12,6 +12,7 @@ namespace OCA\Contacts\Controller;
 use Exception;
 use GuzzleHttp\Exception\RequestException;
 use OCA\Contacts\AppInfo\Application;
+use OCA\Contacts\AuditLog\Operation;
 use OCA\Contacts\Db\FederatedInvite;
 use OCA\Contacts\Db\FederatedInviteMapper;
 use OCA\Contacts\Exception\ContactAlreadyExistsException;
@@ -35,6 +36,7 @@ use OCP\AppFramework\Http\TemplateResponse;
 use OCP\AppFramework\Services\IInitialState;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\Defaults;
+use OCP\EventDispatcher\IEventDispatcher;
 use OCP\Http\Client\IClientService;
 use OCP\IL10N;
 use OCP\IRequest;
@@ -72,6 +74,7 @@ class FederatedInvitesController extends Controller {
 		private IL10N $il10,
 		private IURLGenerator $urlGenerator,
 		private LoggerInterface $logger,
+		private IEventDispatcher $eventDispatcher,
 	) {
 		parent::__construct(Application::APP_ID, $request);
 	}
@@ -127,6 +130,10 @@ class FederatedInvitesController extends Controller {
 		try {
 			$invite = $this->federatedInviteMapper->findInviteByTokenAndUid($token, $uid);
 			$this->federatedInviteMapper->delete($invite);
+			$this->eventDispatcher->dispatchTyped(Operation::FederatedInviteDeleted->event(
+				'Federated contact invite %s of user %s was deleted',
+				['inviteId' => $invite->getId(), 'userId' => $uid],
+			));
 			return new JSONResponse(['token' => $token], Http::STATUS_OK);
 		} catch (DoesNotExistException $e) {
 			$this->logger->warning("Could not find invite with token=$token for user with uid=$uid", ['app' => Application::APP_ID]);
@@ -250,6 +257,11 @@ class FederatedInvitesController extends Controller {
 			}
 		}
 
+		$this->eventDispatcher->dispatchTyped(Operation::FederatedInviteCreated->event(
+			'Federated contact invite %s was created by user %s',
+			['inviteId' => $invite->getId(), 'userId' => $uid],
+		));
+
 		// invite url, use token instead of email for routing
 		$inviteUrl = $this->urlGenerator->getAbsoluteURL(
 			$this->urlGenerator->linkToRoute('contacts.page.index') . 'ocm-invites/' . $token
@@ -352,6 +364,10 @@ class FederatedInvitesController extends Controller {
 				}
 
 				$cloudId = $data['userID'] . '@' . $this->addressHandler->removeProtocolFromUrl($provider);
+				$this->eventDispatcher->dispatchTyped(Operation::FederatedInviteAccepted->event(
+					'User %s accepted a federated contact invite from %s on provider %s',
+					['userId' => $localUser->getUID(), 'remoteCloudId' => $cloudId, 'remoteProvider' => $provider],
+				));
 
 				$contactRef = $this->federatedInvitesService->createNewContact(
 					$cloudId,

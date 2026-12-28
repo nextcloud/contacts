@@ -13,6 +13,7 @@ use ChristophWurst\Nextcloud\Testing\TestCase;
 use OC\App\CompareVersion;
 use OCA\Contacts\Db\FederatedInvite;
 use OCA\Contacts\Db\FederatedInviteMapper;
+use OCA\Contacts\Exception\ContactAlreadyExistsException;
 use OCA\Contacts\Service\FederatedInvitesService;
 use OCA\Contacts\Service\GroupSharingService;
 use OCA\Contacts\Service\SocialApiService;
@@ -25,6 +26,7 @@ use OCP\AppFramework\Services\IInitialState;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\Contacts\IManager;
 use OCP\Defaults;
+use OCP\EventDispatcher\IEventDispatcher;
 use OCP\Http\Client\IClient;
 use OCP\Http\Client\IClientService;
 use OCP\Http\Client\IResponse;
@@ -36,6 +38,7 @@ use OCP\IUser;
 use OCP\IUserManager;
 use OCP\IUserSession;
 use OCP\L10N\IFactory;
+use OCP\Log\Audit\CriticalActionPerformedEvent;
 use OCP\Mail\IMailer;
 use OCP\OCM\IOCMDiscoveryService;
 use OCP\OCM\IOCMProvider;
@@ -90,6 +93,7 @@ class FederatedInvitesControllerTest extends TestCase {
 	private IURLGenerator|MockObject $urlGenerator;
 	private IUserManager|MockObject $userManager;
 	private LoggerInterface|MockObject $logger;
+	private IEventDispatcher|MockObject $eventDispatcher;
 
 	protected function setUp(): void {
 		parent::setUp();
@@ -117,6 +121,7 @@ class FederatedInvitesControllerTest extends TestCase {
 		$this->urlGenerator = $this->createMock(IURLGenerator::class);
 		$this->userManager = $this->createMock(IUserManager::class);
 		$this->logger = $this->createMock(LoggerInterface::class);
+		$this->eventDispatcher = $this->createMock(IEventDispatcher::class);
 
 		$this->l10n->method('t')->willReturnCallback(static fn (string $text, array $params = []): string => vsprintf($text, $params));
 		$this->invitesService->method('isOcmInvitesEnabled')->willReturn(true);
@@ -144,7 +149,19 @@ class FederatedInvitesControllerTest extends TestCase {
 			$this->l10n,
 			$this->urlGenerator,
 			$this->logger,
+			$this->eventDispatcher,
 		);
+	}
+
+	private function expectAuditEvent(string $operation, array $parameters): void {
+		$this->eventDispatcher->expects($this->once())
+			->method('dispatchTyped')
+			->willReturnCallback(function (CriticalActionPerformedEvent $event) use ($operation, $parameters): void {
+				$this->assertSame($parameters, $event->getParameters());
+				if (method_exists($event, 'getOperation')) {
+					$this->assertSame($operation, $event->getOperation());
+				}
+			});
 	}
 
 	private function makeInvite(?string $email = null, bool $accepted = false, string $uid = self::UID): FederatedInvite {
@@ -505,9 +522,11 @@ class FederatedInvitesControllerTest extends TestCase {
 		$this->mapper->expects($this->once())
 			->method('insert')
 			->willReturnCallback(static function (FederatedInvite $invite) use (&$capturedInvite): FederatedInvite {
+				$invite->setId(5);
 				$capturedInvite = $invite;
 				return $invite;
 			});
+		$this->expectAuditEvent('contacts.federated_invite.created', ['inviteId' => 5, 'userId' => self::UID]);
 		$this->mailer->expects($this->never())->method('createMessage');
 		$this->mailer->expects($this->never())->method('send');
 		$this->urlGenerator->method('linkToRoute')->with('contacts.page.index')->willReturn('/apps/contacts/');
@@ -600,6 +619,11 @@ class FederatedInvitesControllerTest extends TestCase {
 			'Bob',
 			null,
 		)->willReturn('contact-uid~contacts');
+		$this->expectAuditEvent('contacts.federated_invite.accepted', [
+			'userId' => self::UID,
+			'remoteCloudId' => 'bob@remote.example',
+			'remoteProvider' => 'https://remote.example',
+		]);
 		$this->urlGenerator->method('linkToRoute')->with('contacts.page.index')->willReturn('/apps/contacts/');
 		$this->urlGenerator->method('getAbsoluteURL')->willReturnCallback(static fn (string $path): string => 'https://local.example' . $path);
 
@@ -610,6 +634,47 @@ class FederatedInvitesControllerTest extends TestCase {
 			'https://local.example/apps/contacts/All contacts/' . base64_encode('contact-uid~contacts'),
 			$response->getData()['contact'],
 		);
+	}
+
+	public function testAcceptInviteLogsAcceptanceWhenLocalContactCreationFails(): void {
+		$this->mockAcceptedRemoteInvite();
+		$this->invitesService->method('createNewContact')->willReturn(null);
+		$this->expectAcceptedAuditEvent();
+
+		$response = $this->controller->acceptInvite(self::TOKEN, 'remote.example');
+
+		$this->assertSame(Http::STATUS_BAD_GATEWAY, $response->getStatus());
+	}
+
+	public function testAcceptInviteLogsAcceptanceWhenContactAlreadyExists(): void {
+		$this->mockAcceptedRemoteInvite();
+		$this->invitesService->method('createNewContact')->willThrowException(new ContactAlreadyExistsException());
+		$this->expectAcceptedAuditEvent();
+
+		$response = $this->controller->acceptInvite(self::TOKEN, 'remote.example');
+
+		$this->assertSame(Http::STATUS_CONFLICT, $response->getStatus());
+	}
+
+	private function mockAcceptedRemoteInvite(): void {
+		$client = $this->createMock(IClient::class);
+		$provider = $this->createMock(IOCMProvider::class);
+		$remoteResponse = $this->createMock(IResponse::class);
+		$remoteResponse->method('getBody')->willReturn('{"userID":"bob","email":"bob@example.org","name":"Bob"}');
+		$this->httpClient->method('newClient')->willReturn($client);
+		$this->discovery->method('discover')->willReturn($provider);
+		$provider->method('hasCapability')->with('invites')->willReturn(true);
+		$this->discovery->method('requestRemoteOcmEndpoint')->willReturn($remoteResponse);
+		$this->addressHandler->method('removeProtocolFromUrl')->willReturn('remote.example');
+		$this->invitesService->method('getProviderFQDN')->willReturn('local.example');
+	}
+
+	private function expectAcceptedAuditEvent(): void {
+		$this->expectAuditEvent('contacts.federated_invite.accepted', [
+			'userId' => self::UID,
+			'remoteCloudId' => 'bob@remote.example',
+			'remoteProvider' => 'https://remote.example',
+		]);
 	}
 
 	public function testAcceptInviteRejectsAuthenticatedUserWithoutEmail(): void {
@@ -774,6 +839,27 @@ class FederatedInvitesControllerTest extends TestCase {
 		$response = $this->controller->wayf(self::TOKEN);
 
 		$this->assertSame(Http::STATUS_OK, $response->getStatus());
+	}
+
+	public function testDeleteInviteLogsAuditEvent(): void {
+		$invite = $this->makeInvite();
+		$invite->setId(5);
+		$this->mapper->method('findInviteByTokenAndUid')->with(self::TOKEN, self::UID)->willReturn($invite);
+		$this->mapper->expects($this->once())->method('delete')->with($invite);
+		$this->expectAuditEvent('contacts.federated_invite.deleted', ['inviteId' => 5, 'userId' => self::UID]);
+
+		$response = $this->controller->deleteInvite(self::TOKEN);
+
+		$this->assertSame(Http::STATUS_OK, $response->getStatus());
+	}
+
+	public function testDeleteUnknownInviteLogsNothing(): void {
+		$this->mapper->method('findInviteByTokenAndUid')->willThrowException(new DoesNotExistException('nope'));
+		$this->eventDispatcher->expects($this->never())->method('dispatchTyped');
+
+		$response = $this->controller->deleteInvite(self::TOKEN);
+
+		$this->assertSame(Http::STATUS_NOT_FOUND, $response->getStatus());
 	}
 
 	public function testAcceptInviteRejectsInvalidProviderTarget(): void {
