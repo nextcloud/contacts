@@ -203,7 +203,7 @@ OC.L10N.register(
     "Request to join" : "Sol·licita unir-m'hi",
     "Create" : "Crea",
     "Show in Calendar" : "Mostra a Calendari",
-    "Your request to join this team is pending approval" : "La teva sol·licitud per unir-te a aquest equip està pendent d'aprovació",
+    "Your request to join this team is pending approval" : "La teva sol·licitud per a unir-te a aquest equip està pendent d'aprovació",
     "You are not a member of {circle}" : "No formeu part del cercle {circle}",
     "Members" : "Membres",
     "Edit team picture" : "Edita la imatge de l'equip",
