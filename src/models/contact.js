@@ -42,6 +42,8 @@ export const MinimalContactProperties = [
 	'RELATED',
 ].concat(ContactKindProperties)
 
+const HiddenContactProperties = ['UID', ...ContactKindProperties]
+
 export function generateContactKey(uid, addressbookId) {
 	return Buffer.from(uid + '~' + addressbookId, 'utf8').toString('base64')
 }
@@ -608,9 +610,11 @@ export default class Contact {
 	 * @return {string[]}
 	 */
 	get searchData() {
-		const MinimalContactPropertiesLower = MinimalContactProperties.map((prop) => prop.toLowerCase())
+		const searchableProperties = MinimalContactProperties
+			.filter((prop) => !HiddenContactProperties.includes(prop))
+			.map((prop) => prop.toLowerCase())
 		const filtered = this.jCal[1]
-			.filter((x) => MinimalContactPropertiesLower.includes(x[0].toLowerCase()))
+			.filter((x) => searchableProperties.includes(x[0].toLowerCase()))
 			.map((x) => {
 				if (x[0].toLowerCase() === 'tel') {
 					return this.normalizedTels(x[3])
