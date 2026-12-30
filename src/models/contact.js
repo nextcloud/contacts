@@ -24,6 +24,41 @@ function isEmpty(value) {
 	return (Array.isArray(value) && value.join('') === '') || (!Array.isArray(value) && value === '')
 }
 
+/**
+ * Detect the image type from the magic bytes of base64 encoded image data
+ *
+ * @param {string} photoB64Data the base64 encoded image data
+ * @return {string} the image type, jpeg if unknown
+ */
+function detectImageType(photoB64Data) {
+	const hex = Buffer.from(photoB64Data.slice(0, 16), 'base64').toString('hex').toUpperCase()
+
+	if (hex.slice(0, 8) === '52494646' && hex.slice(16, 24) === '57454250') {
+		return 'webp'
+	}
+	if (hex.slice(8, 24) === '6674797061766966') {
+		return 'avif'
+	}
+
+	const signatures = {
+		'89504E47': 'png',
+		47494638: 'gif',
+		'3C3F786D': 'svg+xml',
+		'3C737667': 'svg+xml',
+		FFD8FFDB: 'jpeg',
+		FFD8FFE0: 'jpeg',
+		FFD8FFE1: 'jpeg',
+	}
+	const photoType = signatures[hex.slice(0, 8)]
+	if (!photoType) {
+		// browsers detect raster images in an img element from the content,
+		// so an assumed subtype still renders fine, but warn about the guess
+		logger.warn('Could not detect the photo type from its content, assuming JPEG')
+		return 'jpeg'
+	}
+	return photoType
+}
+
 export const ContactKindProperties = ['KIND', 'X-ADDRESSBOOKSERVER-KIND']
 
 export const MinimalContactProperties = [
@@ -266,6 +301,12 @@ export default class Contact {
 			photoB64Data = photoB64.split(',').pop()
 			// 'data:image/png;base64' => 'png'
 			photoType = photoB64.split(';')[0].split('/').pop()
+		}
+
+		// The TYPE parameter is optional (e.g. `PHOTO;ENCODING=b:…`),
+		// so fall back to the magic bytes of the image data (see issue #5401)
+		if (!photoType) {
+			photoType = detectImageType(photoB64Data)
 		}
 
 		// Verify if SVG is valid

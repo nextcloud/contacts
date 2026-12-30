@@ -138,6 +138,21 @@ import 'cropperjs/dist/cropper.css'
 
 const supportedNetworks = loadState('contacts', 'supportedNetworks')
 
+/**
+ * Check if there is a picture at an address
+ *
+ * @param {string} url the address of the picture
+ * @return {Promise<boolean>}
+ */
+function hasPicture(url) {
+	return new Promise((resolve) => {
+		const image = new Image()
+		image.onload = () => resolve(true)
+		image.onerror = () => resolve(false)
+		image.src = url
+	})
+}
+
 export default {
 	name: 'ContactDetailsAvatar',
 
@@ -179,6 +194,7 @@ export default {
 			opened: false,
 			loading: false,
 			photoUrl: undefined,
+			photoRequest: 0,
 			root: generateRemoteUrl(`dav/files/${getCurrentUser().uid}`),
 			cropperSrc: undefined,
 			cropperOptions: {
@@ -218,6 +234,15 @@ export default {
 	watch: {
 		async contact() {
 			await this.loadPhotoUrl()
+		},
+
+		// The list of contacts comes without the photos, they arrive with the full contact
+		'contact.photo': async function(photo, previousPhoto) {
+			if (photo && (previousPhoto || !this.photoUrl)) {
+				await this.loadPhotoUrl()
+			} else if (!photo && this.photoUrl) {
+				this.clearPhotoUrl()
+			}
 		},
 	},
 
@@ -391,17 +416,35 @@ export default {
 			this.loading = false
 		},
 
-		async loadPhotoUrl() {
+		/**
+		 * Remove the shown photo and ignore the one that is still loading
+		 *
+		 * @return {number} the number of the next request
+		 */
+		clearPhotoUrl() {
 			this.photoUrl = undefined
+			return ++this.photoRequest
+		},
+
+		async loadPhotoUrl() {
+			const request = this.clearPhotoUrl()
 			if (this.contact.photo) {
 				const photoUrl = await this.contact.getPhotoUrl()
+				if (request !== this.photoRequest) {
+					return
+				}
 				if (!photoUrl) {
 					logger.warn('contact has an invalid photo')
 					return
 				}
 				this.photoUrl = photoUrl
 			} else if (this.contact.url) {
-				this.photoUrl = `${this.contact.url}?photo`
+				// The server has no picture for a photo without a TYPE parameter. The avatar must not get
+				// such an address: it returns to the initials once it failed, even if the photo is there by then
+				const url = `${this.contact.url}?photo`
+				if (await hasPicture(url) && request === this.photoRequest) {
+					this.photoUrl = url
+				}
 			}
 		},
 
