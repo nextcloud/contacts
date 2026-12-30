@@ -111,3 +111,18 @@ describe('Test reading an invalid REV', () => {
 		expect(contact.vCard.hasProperty('rev')).toBe(false)
 	})
 })
+
+describe('Test multi-value structured N components', () => {
+	test('Joins multi-value given and family names with spaces instead of commas', () => {
+		const contact = new Contact(`
+			BEGIN:VCARD
+			VERSION:4.0
+			UID:123456789-123465-123456-123456789
+			N:Last1,Last2;First1,First2;Middle1,Middle2;Pre.;Suff.
+			END:VCARD`.replace(/\t/gmi, '')
+		)
+		expect(contact.firstName).toBe('First1 First2')
+		expect(contact.lastName).toBe('Last1 Last2')
+		expect(contact.displayName).toBe('First1 First2 Last1 Last2')
+	})
+})

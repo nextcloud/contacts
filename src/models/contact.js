@@ -463,6 +463,8 @@ export default class Contact {
 		const fn = this.vCard.getFirstPropertyValue('fn')
 		const org = this.vCard.getFirstPropertyValue('org')
 
+		const formatPart = (part) => (Array.isArray(part) ? part.join(' ') : part)
+
 		// if ordered by last or first name we need the N property
 		// ! by checking the property we check for null AND empty string
 		// ! that means we can then check for empty array and be safe not to have
@@ -473,17 +475,17 @@ export default class Contact {
 				// Stevenson;John;Philip,Paul;Dr.;Jr.,M.D.,A.C.P.
 				// -> John Stevenson
 					if (isEmpty(n[0])) {
-						return n[1]
+						return formatPart(n[1])
 					}
-					return n.slice(0, 2).reverse().join(' ')
+					return n.slice(0, 2).reverse().map(formatPart).join(' ')
 
 				case 'lastName':
 				// Stevenson;John;Philip,Paul;Dr.;Jr.,M.D.,A.C.P.
 				// -> Stevenson, John
 					if (isEmpty(n[0])) {
-						return n[1]
+						return formatPart(n[1])
 					}
-					return n.slice(0, 2).join(', ')
+					return n.slice(0, 2).map(formatPart).join(', ')
 			}
 		}
 		// otherwise the FN is enough
@@ -495,9 +497,9 @@ export default class Contact {
 			// Stevenson;John;Philip,Paul;Dr.;Jr.,M.D.,A.C.P.
 			// -> John Stevenson
 			if (isEmpty(n[0])) {
-				return n[1]
+				return formatPart(n[1])
 			}
-			return n.slice(0, 2).reverse().join(' ')
+			return n.slice(0, 2).reverse().map(formatPart).join(' ')
 		}
 		// LAST chance, use the org ir that's the only thing we have
 		if (org && !isEmpty(org)) {
@@ -518,7 +520,8 @@ export default class Contact {
 	get firstName() {
 		if (this.vCard.hasProperty('n')) {
 			// reverse and join
-			return this.vCard.getFirstPropertyValue('n')[1]
+			const first = this.vCard.getFirstPropertyValue('n')[1]
+			return Array.isArray(first) ? first.join(' ') : first
 		}
 		return this.displayName
 	}
@@ -534,7 +537,8 @@ export default class Contact {
 	get lastName() {
 		if (this.vCard.hasProperty('n')) {
 			// reverse and join
-			return this.vCard.getFirstPropertyValue('n')[0]
+			const last = this.vCard.getFirstPropertyValue('n')[0]
+			return Array.isArray(last) ? last.join(' ') : last
 		}
 		return this.displayName
 	}
