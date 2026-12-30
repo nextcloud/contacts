@@ -407,6 +407,22 @@ export default class Contact {
 	}
 
 	/**
+	 * Return the departments, from the organizational units of every ORG
+	 * (RFC 6350 6.6.4): each is a path of names from the top level down
+	 *
+	 * @readonly
+	 * @memberof Contact
+	 * @return {string[][]}
+	 */
+	get departments() {
+		return this.vCard.getAllProperties('org')
+			.map((prop) => prop.getFirstValue())
+			.filter((parts) => Array.isArray(parts))
+			.map((parts) => parts.slice(1).map((name) => (typeof name === 'string' ? name.trim() : '')).filter((name) => name !== ''))
+			.filter((path) => path.length > 0)
+	}
+
+	/**
 	 * Return the first title
 	 *
 	 * @readonly

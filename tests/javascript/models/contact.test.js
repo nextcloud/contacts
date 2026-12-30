@@ -111,3 +111,26 @@ describe('Test reading an invalid REV', () => {
 		expect(contact.vCard.hasProperty('rev')).toBe(false)
 	})
 })
+
+describe('Test reading departments', () => {
+	test('Returns the organizational units of every ORG as paths', () => {
+		const contact = new Contact([
+			'BEGIN:VCARD',
+			'VERSION:3.0',
+			'UID:dev',
+			'FN:Developer',
+			'ORG:Example Corp',
+			'ORG;X-NC-SCOPE=v2-local:Example Corp;Files department;Files team',
+			'ORG;X-NC-SCOPE=v2-local:;Viewer',
+			'END:VCARD',
+		].join('\r\n'))
+
+		expect(contact.departments).toStrictEqual([['Files department', 'Files team'], ['Viewer']])
+	})
+
+	test('Returns no department without organizational units', () => {
+		const contact = new Contact('BEGIN:VCARD\r\nVERSION:3.0\r\nUID:dev\r\nFN:Developer\r\nORG:Example Corp\r\nEND:VCARD')
+
+		expect(contact.departments).toStrictEqual([])
+	})
+})
