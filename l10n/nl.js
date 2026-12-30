@@ -67,7 +67,7 @@ OC.L10N.register(
     "Delete team" : "Team verwijderen",
     "Setting saved" : "Instelling opgeslagen",
     "Failed to save setting" : "Instelling opslaan niet gelukt",
-    "Contacts settings" : "Instellingen voor Contactpersonen",
+    "Contacts settings" : "Instellingen van Contactpersonen",
     "General" : "Algemeen",
     "Update avatars from social media" : "Avatars van sociale media bijwerken",
     "Refreshed once per week" : "Eenmaal per week vernieuwd",
