@@ -677,6 +677,41 @@ class FederatedInvitesControllerTest extends TestCase {
 		]);
 	}
 
+	public function testAcceptInviteSignsTheInviteAcceptedRequest(): void {
+		$provider = $this->createMock(IOCMProvider::class);
+		$remoteResponse = $this->createMock(IResponse::class);
+		$remoteResponse->method('getBody')->willReturn('{}');
+
+		$this->httpClient->method('newClient')->willReturn($this->createMock(\OCP\Http\Client\IClient::class));
+		$this->discovery->method('discover')->willReturn($provider);
+		$provider->method('hasCapability')->willReturn(true);
+		$this->invitesService->method('getProviderFQDN')->willReturn('local.example');
+
+		$signed = null;
+		$sender = null;
+		$this->discovery->expects($this->once())
+			->method('requestRemoteOcmEndpoint')
+			->willReturnCallback(static function (
+				?string $capability,
+				string $remote,
+				string $ocmSubPath,
+				?array $payload = null,
+				string $method = 'get',
+				?\OCP\Http\Client\IClient $client = null,
+				?array $options = null,
+				bool $isSigned = true,
+			) use (&$signed, &$sender, $remoteResponse): IResponse {
+				$signed = $isSigned;
+				$sender = $payload['sender'] ?? null;
+				return $remoteResponse;
+			});
+
+		$this->controller->acceptInvite(self::TOKEN, 'remote.example');
+
+		$this->assertTrue($signed, 'the invite-accepted request must be signed');
+		$this->assertSame(self::UID . '@local.example', $sender, 'Nextcloud 35 needs the sender to verify the signature');
+	}
+
 	public function testAcceptInviteRejectsAuthenticatedUserWithoutEmail(): void {
 		$user = $this->createMock(IUser::class);
 		$user->method('getUID')->willReturn(self::UID);

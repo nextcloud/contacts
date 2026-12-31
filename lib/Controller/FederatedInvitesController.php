@@ -336,12 +336,12 @@ class FederatedInvitesController extends Controller {
 						'token' => $token,
 						'userID' => $localUser->getUID(),
 						'email' => $email,
-						'name' => $localUser->getDisplayName()
+						'name' => $localUser->getDisplayName(),
+						// Nextcloud 35 can only verify the signature if the body names the sender
+						'sender' => $localUser->getUID() . '@' . $recipientProviderFqdn,
 					],
 					'POST',
 					$client,
-					null,
-					false
 				);
 				$responseData = $response->getBody();
 				$data = json_decode($responseData, true);
