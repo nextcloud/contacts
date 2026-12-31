@@ -61,9 +61,16 @@ class TelegramProviderTest extends TestCase {
 			]
 		];
 
+		$contactWithUntypedSocial = [
+			'IMPP' => [
+				['value' => 'untyped', 'type' => null]
+			]
+		];
+
 		return [
 			'contact with telegram fields' => [$contactWithSocial, true],
-			'contact without telegram fields' => [$contactWithoutSocial, false]
+			'contact without telegram fields' => [$contactWithoutSocial, false],
+			'contact with untyped social field' => [$contactWithUntypedSocial, false]
 		];
 	}
 

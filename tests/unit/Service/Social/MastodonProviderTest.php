@@ -55,9 +55,16 @@ class MastodonProviderTest extends TestCase {
 			]
 		];
 
+		$contactWithUntypedSocial = [
+			'X-SOCIALPROFILE' => [
+				['value' => 'untyped', 'type' => null]
+			]
+		];
+
 		return [
 			'contact with mastodon fields' => [$contactWithSocial, true],
-			'contact without mastodon fields' => [$contactWithoutSocial, false]
+			'contact without mastodon fields' => [$contactWithoutSocial, false],
+			'contact with untyped social field' => [$contactWithUntypedSocial, false]
 		];
 	}
 

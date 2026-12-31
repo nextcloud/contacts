@@ -83,7 +83,7 @@ class FacebookProvider implements ISocialProvider {
 		$profiles = [];
 		if (isset($socialprofiles)) {
 			foreach ($socialprofiles as $profile) {
-				if (strtolower($profile['type']) == $this->name) {
+				if (isset($profile['type']) && strtolower($profile['type']) == $this->name) {
 					$profiles[] = $profile['value'];
 				}
 			}

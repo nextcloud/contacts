@@ -55,9 +55,16 @@ class FacebookProviderTest extends TestCase {
 			]
 		];
 
+		$contactWithUntypedSocial = [
+			'X-SOCIALPROFILE' => [
+				['value' => 'untyped', 'type' => null]
+			]
+		];
+
 		return [
 			'contact with facebook fields' => [$contactWithSocial, true],
-			'contact without facebook fields' => [$contactWithoutSocial, false]
+			'contact without facebook fields' => [$contactWithoutSocial, false],
+			'contact with untyped social field' => [$contactWithUntypedSocial, false]
 		];
 	}
 

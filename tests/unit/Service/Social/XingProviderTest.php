@@ -55,9 +55,16 @@ class XingProviderTest extends TestCase {
 			]
 		];
 
+		$contactWithUntypedSocial = [
+			'X-SOCIALPROFILE' => [
+				['value' => 'untyped', 'type' => null]
+			]
+		];
+
 		return [
 			'contact with xing fields' => [$contactWithSocial, true],
-			'contact without xing fields' => [$contactWithoutSocial, false]
+			'contact without xing fields' => [$contactWithoutSocial, false],
+			'contact with untyped social field' => [$contactWithUntypedSocial, false]
 		];
 	}
 

@@ -85,7 +85,7 @@ class MastodonProvider implements ISocialProvider {
 		$profileIds = [];
 		if (isset($socialprofiles)) {
 			foreach ($socialprofiles as $profile) {
-				if (strtolower($profile['type']) == $this->name) {
+				if (isset($profile['type']) && strtolower($profile['type']) == $this->name) {
 					$masto_user_server = $this->cleanupId($profile['value']);
 					if (isset($masto_user_server)) {
 						try {

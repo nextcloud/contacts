@@ -104,7 +104,7 @@ class DiasporaProvider implements ISocialProvider {
 
 		if (isset($socialprofiles)) {
 			foreach ($socialprofiles as $profile) {
-				if (strtolower($profile['type']) == $this->name) {
+				if (isset($profile['type']) && strtolower($profile['type']) == $this->name) {
 					$profileId = $this->cleanupId($profile['value']);
 					if (isset($profileId)) {
 						$profileIds[] = $profileId;

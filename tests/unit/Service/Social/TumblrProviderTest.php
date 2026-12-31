@@ -34,9 +34,16 @@ class TumblrProviderTest extends TestCase {
 			]
 		];
 
+		$contactWithUntypedSocial = [
+			'X-SOCIALPROFILE' => [
+				['value' => 'untyped', 'type' => null]
+			]
+		];
+
 		return [
 			'contact with email' => [$contactWithSocial, true],
-			'contact without email' => [$contactWithoutSocial, false]
+			'contact without email' => [$contactWithoutSocial, false],
+			'contact with untyped social field' => [$contactWithUntypedSocial, false]
 		];
 	}
 
