@@ -78,7 +78,7 @@
 </template>
 
 <script>
-import { showError } from '@nextcloud/dialogs'
+import { showError, showWarning } from '@nextcloud/dialogs'
 import { emit } from '@nextcloud/event-bus'
 import {
 	NcActionButton as ActionButton,
@@ -225,6 +225,11 @@ export default {
 				groupedContacts[id].contacts.push(contact.url)
 			})
 
+			if (Object.keys(groupedContacts).length === 0) {
+				showWarning(t('contacts', 'No visible contacts in this group'))
+				return
+			}
+
 			// create vcard promise with the requested contacts
 			const vcardPromise = Promise.all(Object.keys(groupedContacts).map((key) => groupedContacts[key].addressbook.dav.addressbookMultigetExport(groupedContacts[key].contacts)))
 				.then((response) => ({
@@ -256,16 +261,16 @@ export default {
 		 * @param {string} mode
 		 */
 		emailGroup(group, mode = 'to') {
-			const emails = this.getGroupEmails(group)
+			const emails = this.getGroupEmails(this.contacts, group)
 			// We could just do mailto:${emails}, but if we want to use name-addr, not addr-spec, then we
 			// have to explicitly set the "to:" or "bcc:" header.
 			window.location.href = `mailto:?${mode}=${emails.map(encodeURIComponent).join(',')}`
 		},
 
-		getGroupEmails(group) {
+		getGroupEmails(contacts, group) {
 			const emails = []
-			group.contacts.filter((key) => this.contacts[key]?.email).forEach((key) => {
-				const contact = this.contacts[key]
+			group.contacts.filter((key) => contacts[key]?.email).forEach((key) => {
+				const contact = contacts[key]
 				// The email property could contain "John Doe <john.doe@example.com>", but vcard spec only
 				// allows addr-spec, not name-addr, so to stay compliant, replace everything outside of <>
 				const email = contact.email.replace(/(.*<)([^>]*)(>)/g, '$2').trim()
