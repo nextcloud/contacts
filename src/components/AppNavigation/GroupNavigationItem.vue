@@ -210,15 +210,19 @@ export default {
 			// get grouped contacts
 			let groupedContacts = {}
 			group.contacts.forEach((key) => {
-				const id = this.contacts[key].addressbook.id
+				const contact = this.contacts[key]
+				if (!contact) {
+					return
+				}
+				const id = contact.addressbook.id
 				groupedContacts = {
 					[id]: {
-						addressbook: this.contacts[key].addressbook,
+						addressbook: contact.addressbook,
 						contacts: [],
 					},
 					...groupedContacts,
 				}
-				groupedContacts[id].contacts.push(this.contacts[key].url)
+				groupedContacts[id].contacts.push(contact.url)
 			})
 
 			// create vcard promise with the requested contacts
@@ -252,12 +256,20 @@ export default {
 		 * @param {string} mode
 		 */
 		emailGroup(group, mode = 'to') {
+			const emails = this.getGroupEmails(group)
+			// We could just do mailto:${emails}, but if we want to use name-addr, not addr-spec, then we
+			// have to explicitly set the "to:" or "bcc:" header.
+			window.location.href = `mailto:?${mode}=${emails.map(encodeURIComponent).join(',')}`
+		},
+
+		getGroupEmails(group) {
 			const emails = []
-			group.contacts.filter((key) => this.contacts[key].email !== null).forEach((key) => {
+			group.contacts.filter((key) => this.contacts[key]?.email).forEach((key) => {
+				const contact = this.contacts[key]
 				// The email property could contain "John Doe <john.doe@example.com>", but vcard spec only
 				// allows addr-spec, not name-addr, so to stay compliant, replace everything outside of <>
-				const email = this.contacts[key].email.replace(/(.*<)([^>]*)(>)/g, '$2').trim()
-				const name = this.contacts[key].fullName.replace(/[,<>]/g, '').trim()
+				const email = contact.email.replace(/(.*<)([^>]*)(>)/g, '$2').trim()
+				const name = contact.fullName.replace(/[,<>]/g, '').trim()
 				if (email === '') {
 					return
 				}
@@ -267,9 +279,7 @@ export default {
 				}
 				emails.push(`${name} <${email}>`)
 			})
-			// We could just do mailto:${emails}, but if we want to use name-addr, not addr-spec, then we
-			// have to explicitly set the "to:" or "bcc:" header.
-			window.location.href = `mailto:?${mode}=${emails.map(encodeURIComponent).join(',')}`
+			return emails
 		},
 
 		/**
