@@ -199,14 +199,15 @@
 				</template>
 				<!-- menu actions -->
 				<template #actionsMenu>
-					<ActionLink
-						:href="contact.url"
-						:download="`${contact.displayName}.vcf`">
+					<ActionButton
+						:closeAfterClick="true"
+						:disabled="loadingData || !contact.dav"
+						@click="downloadContact">
 						<template #icon>
 							<IconDownload :size="20" />
 						</template>
 						{{ t('contacts', 'Download') }}
-					</ActionLink>
+					</ActionButton>
 					<!-- user can clone if there is at least one option available -->
 					<ActionButton
 						v-if="isReadOnly && addressbooksOptions.length > 0"
@@ -411,6 +412,7 @@ import {
 	NcRelatedResourcesPanel,
 	NcSelect,
 } from '@nextcloud/vue'
+import download from 'downloadjs'
 import ICAL from 'ical.js'
 import escape from 'lodash/escape.js'
 import mitt from 'mitt'
@@ -985,6 +987,15 @@ export default defineComponent({
 				const contact = this.$store.getters.getContact(this.localContact.key)
 				await this.updateLocalContact(contact)
 			}
+		},
+
+		/**
+		 * Download the contact as a vCard file named after it.
+		 * A link to the card would use its URI, as the server's Content-Disposition
+		 * header takes precedence over the download attribute.
+		 */
+		downloadContact() {
+			download(new Blob([this.contact.dav.data]), `${this.contact.displayName}.vcf`, 'text/vcard')
 		},
 
 		/**
