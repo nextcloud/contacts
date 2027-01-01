@@ -147,7 +147,7 @@ export default {
 				return this.propModel.force
 			}
 
-			return this.property.getDefaultType()
+			return this.property.type
 		},
 
 		/**
