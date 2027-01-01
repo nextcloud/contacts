@@ -111,3 +111,31 @@ describe('Test reading an invalid REV', () => {
 		expect(contact.vCard.hasProperty('rev')).toBe(false)
 	})
 })
+
+describe('Test the search data', () => {
+	const getSearchData = (lines) => new Contact(
+		['BEGIN:VCARD', 'VERSION:4.0', 'UID:rosebud-1234', ...lines, 'END:VCARD'].join('\r\n'),
+	).searchData.toString()
+
+	test('Contains the properties shown to the user', () => {
+		const searchData = getSearchData([
+			'FN:John Doe',
+			'EMAIL:john@example.com',
+			'TEL:+49 (0) 123 456-789',
+			'NOTE:Met in Berlin',
+		])
+
+		expect(searchData).toContain('John Doe')
+		expect(searchData).toContain('john@example.com')
+		expect(searchData).toContain('+490123456789')
+		expect(searchData).toContain('Met in Berlin')
+	})
+
+	test('Does not contain the UID', () => {
+		expect(getSearchData(['FN:John Doe'])).not.toContain('rosebud')
+	})
+
+	test.each(['KIND', 'X-ADDRESSBOOKSERVER-KIND'])('Does not contain %s', (property) => {
+		expect(getSearchData(['FN:John Doe', `${property}:individual`])).not.toContain('individual')
+	})
+})
