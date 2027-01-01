@@ -49,7 +49,7 @@ OC.L10N.register(
     "There was an error fetching the member list" : "Fehler beim Laden der Mitgliederliste",
     "Teams" : "Teams",
     "Please select a team" : "Bitte ein Team auswählen",
-    "Loading team…" : "Lade Team…",
+    "Loading team…" : "Lade Team …",
     "Loading contacts …" : "Lade Kontakte …",
     "There are no contacts yet" : "Es gibt noch keine Kontakte",
     "Create contact" : "Kontakt erstellen",
