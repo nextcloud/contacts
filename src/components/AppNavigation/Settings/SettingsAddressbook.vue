@@ -46,12 +46,13 @@
 				</ActionLink>
 
 				<!-- download addressbook -->
-				<ActionLink :href="addressbook.url + '?export'">
+				<ActionButton :disabled="downloadLoading" @click="downloadAddressbook">
 					<template #icon>
-						<IconDownload :size="20" />
+						<IconLoading v-if="downloadLoading" :size="20" />
+						<IconDownload v-else :size="20" />
 					</template>
 					{{ t('contacts', 'Download') }}
-				</ActionLink>
+				</ActionButton>
 
 				<template v-if="addressbook.writeProps">
 					<!-- enable/disable addressbook -->
@@ -118,6 +119,7 @@
 </template>
 
 <script>
+import axios from '@nextcloud/axios'
 import { showError } from '@nextcloud/dialogs'
 import {
 	NcActionButton as ActionButton,
@@ -128,6 +130,8 @@ import {
 	NcLoadingIcon as IconLoading,
 	NcButton,
 } from '@nextcloud/vue'
+import download from 'downloadjs'
+import moment from 'moment'
 import IconContactPlus from 'vue-material-design-icons/AccountMultiplePlusOutline.vue'
 import IconRename from 'vue-material-design-icons/PencilOutline.vue'
 import IconShare from 'vue-material-design-icons/ShareVariantOutline.vue'
@@ -171,6 +175,7 @@ export default {
 	data() {
 		return {
 			deleteAddressbookLoading: false,
+			downloadLoading: false,
 			editingName: false,
 			menuOpen: false,
 			renameLoading: false,
@@ -277,6 +282,22 @@ export default {
 
 		toggleShare() {
 			this.shareOpen = !this.shareOpen
+		},
+
+		async downloadAddressbook() {
+			this.downloadLoading = true
+			try {
+				// The server names the export after the address book URI, which never changes,
+				// and its Content-Disposition header wins over a link's download attribute
+				const { data } = await axios.get(this.addressbook.url + '?export', { responseType: 'blob' })
+				const date = moment().locale('en').format('YYYY-MM-DD')
+				download(data, `${this.addressbook.displayName}-${date}.vcf`, 'text/vcard')
+			} catch (error) {
+				logger.error('Could not download address book', { error })
+				showError(t('contacts', 'Download of address book was not successful.'))
+			} finally {
+				this.downloadLoading = false
+			}
 		},
 
 		async toggleAddressbookEnabled() {
